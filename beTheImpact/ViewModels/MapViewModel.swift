@@ -13,15 +13,21 @@ final class MapViewModel {
 
     private(set) var grade: Grade
     private(set) var semester: Semester
-    private(set) var lessons: [Lesson]
+    private let progress: LessonProgress
     private(set) var points: Int
     var isLevelPickerOpen = false
 
-    init(grade: Grade, semester: Semester, points: Int = 0) {
+    init(grade: Grade, semester: Semester, points: Int = 0,
+         progress: LessonProgress = .shared) {
         self.grade = grade
         self.semester = semester
         self.points = points
-        self.lessons = Lesson.scienceLessons(for: grade, semester)
+        self.progress = progress
+    }
+
+    /// تتحدّث تلقائيًا لما يتغيّر التقدّم (Observation)
+    var lessons: [Lesson] {
+        Lesson.scienceLessons(for: grade, semester, completed: progress.completed)
     }
 
     /// النص اللي في زر تغيير المستوى: "أولى متوسط · الفصل الأول"
@@ -36,17 +42,11 @@ final class MapViewModel {
     func select(_ grade: Grade) {
         guard grade != self.grade else { return }
         self.grade = grade
-        reloadLessons()
     }
 
     func select(_ semester: Semester) {
         guard semester != self.semester else { return }
         self.semester = semester
-        reloadLessons()
-    }
-
-    private func reloadLessons() {
-        lessons = Lesson.scienceLessons(for: grade, semester)
     }
 
     // MARK: Lessons
@@ -57,6 +57,9 @@ final class MapViewModel {
 
     func open(_ lesson: Lesson, router: AppRouter) {
         guard canOpen(lesson) else { return }
-        // TODO: router.push(.lesson(lesson)) — لما نبني شاشة الدرس 04a
+        switch lesson.id {
+        case 1:  router.push(.world(lesson))    // 04a عالم الخلايا (3D)
+        default: router.push(.lesson(lesson))   // 05a وظائف الخلايا
+        }
     }
 }
