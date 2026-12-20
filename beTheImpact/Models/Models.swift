@@ -61,3 +61,42 @@ struct Lesson: Identifiable, Hashable {
         ]
     }
 }
+
+// MARK: - Cell location steps (04b)
+
+/// صفحات 04b: السؤال ← جسم الكائن ← نسيج ← خلية
+enum CellLocationStep: Int, CaseIterable, Identifiable {
+    case question, body, tissue, cell
+
+    var id: Int { rawValue }
+
+    /// اسم الصورة في Assets
+    var imageName: String {
+        switch self {
+        case .question: "cell_location_question"
+        case .body:     "cell_location_body"
+        case .tissue:   "cell_location_tissue"
+        case .cell:     "cell_location_cell"
+        }
+    }
+
+    /// عنوان فيديو الإشارة لكل صفحة
+    var signTitle: String {
+        switch self {
+        case .question: "أين توجد الخلية؟"
+        case .body:     "جسم الكائن"
+        case .tissue:   "نسيج"
+        case .cell:     "خلية"
+        }
+    }
+
+    /// الكلمة في سطر "جسم الكائن ← نسيج ← خلية" (السؤال ما له كلمة)
+    var breadcrumbWord: String? {
+        switch self {
+        case .question: nil
+        case .body:     "جسم الكائن"
+        case .tissue:   "نسيج"
+        case .cell:     "خلية"
+        }
+    }
+}

@@ -11,6 +11,8 @@ import Observation
 enum Route: Hashable {
     case semester(Grade)                 // 02b اختيار الفصل
     case map(Grade, Semester)            // 03a الخريطة
+    case lesson(Lesson)                  // 04a صفحة الدرس (البيئة)
+    case cellLocation                    // 04b موقع الخلية
 }
 
 // MARK: - AppRouter
@@ -58,6 +60,10 @@ struct RootView: View {
             SemesterSelectionView(grade: grade)
         case .map(let grade, let semester):
             MapView(grade: grade, semester: semester)
+        case .lesson(let lesson):
+            LessonEnvironmentView(lesson: lesson)
+        case .cellLocation:
+            CellLocationView()
         }
     }
 }

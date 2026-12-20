@@ -57,6 +57,6 @@ final class MapViewModel {
 
     func open(_ lesson: Lesson, router: AppRouter) {
         guard canOpen(lesson) else { return }
-        // TODO: router.push(.lesson(lesson)) — لما نبني شاشة الدرس 04a
+        router.push(.lesson(lesson))
     }
 }
