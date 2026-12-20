@@ -50,14 +50,23 @@ struct Lesson: Identifiable, Hashable {
     let title: String
     var status: Status
 
-    /// دروس العلوم — بعدين تجي من ملف بيانات حسب المرحلة والفصل
-    static func scienceLessons(for grade: Grade, _ semester: Semester) -> [Lesson] {
-        [
-            Lesson(id: 1, title: "عالم الخلايا", status: .current),
-            Lesson(id: 2, title: "الدرس ٢", status: .locked),
-            Lesson(id: 3, title: "الدرس ٣", status: .locked),
-            Lesson(id: 4, title: "الدرس ٤", status: .locked),
-            Lesson(id: 5, title: "الدرس ٥", status: .locked),
-        ]
+    /// الدروس اللي لها محتوى فعلي (الباقي placeholders مقفلة)
+    static let playableIDs: Set<Int> = [1, 2]
+
+    /// دروس العلوم — الحالة تُحسب من تقدّم الطالب:
+    /// الدرس الأول مفتوح دايمًا، وكل درس يفتح لما يخلّص اللي قبله.
+    static func scienceLessons(for grade: Grade, _ semester: Semester,
+                               completed: Set<Int> = []) -> [Lesson] {
+        let titles = [1: "عالم الخلايا", 2: "وظائف الخلايا", 3: "الدرس ٣", 4: "الدرس ٤", 5: "الدرس ٥"]
+        return (1...5).map { id in
+            Lesson(id: id, title: titles[id]!, status: status(of: id, completed: completed))
+        }
+    }
+
+    private static func status(of id: Int, completed: Set<Int>) -> Status {
+        guard playableIDs.contains(id) else { return .locked }          // placeholder
+        if completed.contains(id) { return .done }
+        let previousDone = id == 1 || completed.contains(id - 1)
+        return previousDone ? .current : .locked
     }
 }
