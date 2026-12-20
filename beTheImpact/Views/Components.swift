@@ -1,11 +1,11 @@
 //
 //  Components.swift
-//  مكوّنات مشتركة بين الشاشات (الشريط العلوي، صف الخيار، الزر الأساسي، نقاط الصفحات)
+//  مكوّنات مشتركة بين الشاشات
 //
 
 import SwiftUI
 
-// MARK: - Components
+// MARK: - TopBar
 
 struct TopBar: View {
     var title: String? = nil              // بدون عنوان = زر الرجوع بس
@@ -41,6 +41,29 @@ struct TopBar: View {
     }
 }
 
+// MARK: - ScreenHeader
+
+struct ScreenHeader: View {
+    let title: String
+    let subtitle: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: DS.Space.xs) {
+            Text(title)
+                .font(DS.Font.title2)
+                .foregroundStyle(DS.Color.textPrimary)
+                .accessibilityAddTraits(.isHeader)
+
+            Text(subtitle)
+                .font(DS.Font.caption)
+                .foregroundStyle(DS.Color.textSecondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+// MARK: - OptionRow
+
 struct OptionRow: View {
     let title: String
     let isSelected: Bool
@@ -65,6 +88,8 @@ struct OptionRow: View {
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
+
+// MARK: - PrimaryButton
 
 struct PrimaryButton: View {
     let title: String
@@ -92,9 +117,11 @@ struct PressableCapsuleStyle: ButtonStyle {
     }
 }
 
+// MARK: - PageDots
+
 struct PageDots: View {
     let count: Int
-    let current: Int   // 0 = أول صفحة (تظهر يمين في RTL)
+    let current: Int
 
     var body: some View {
         HStack(spacing: DS.Space.sm) {
@@ -109,3 +136,13 @@ struct PageDots: View {
     }
 }
 
+// MARK: - Screen style
+
+extension View {
+    func screenStyle() -> some View {
+        self
+            .padding(.horizontal, DS.Space.lg)
+            .background(DS.Color.bgSecondary.ignoresSafeArea())
+            .environment(\.layoutDirection, .rightToLeft)
+    }
+}

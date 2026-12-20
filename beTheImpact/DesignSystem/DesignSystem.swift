@@ -1,12 +1,12 @@
 //
-//  DS.swift
-//  Design System tokens — من صفحة "Design System" في Sketch
+//  DesignSystem.swift
+//  الألوان والمسافات والخطوط — من صفحة Design System في Sketch
 //
 
 import SwiftUI
 import CoreText
 
-// MARK: - Design tokens (من صفحة Design System)
+// MARK: - Tokens
 
 enum DS {
     enum Color {
@@ -20,6 +20,12 @@ enum DS {
         static let borderSubtle  = SwiftUI.Color(hex: 0xE2E8F0)
         static let dotInactive   = SwiftUI.Color(hex: 0xCBD5E1)
         static let iconSoftBg    = SwiftUI.Color(hex: 0xE8EEF5)
+        static let sky           = SwiftUI.Color(hex: 0x38BDF8)
+        static let skyLight      = SwiftUI.Color(hex: 0xBAE6FD)
+        static let amber         = SwiftUI.Color(hex: 0xF59E0B)
+        static let amberSoft     = SwiftUI.Color(hex: 0xFEF3C7)
+        static let lockedBg      = SwiftUI.Color(hex: 0xF1F5F9)
+        static let lockedIcon    = SwiftUI.Color(hex: 0x94A3B8)
     }
 
     enum Space {
@@ -44,16 +50,17 @@ enum DS {
             return .custom(name, size: size, relativeTo: style)
         }
 
+        static let title1   = readex(.bold, 28, relativeTo: .title)        // العلوم
         static let title2   = readex(.bold, 22, relativeTo: .title2)       // اختر المرحلة الدراسية
         static let title3   = readex(.semibold, 20, relativeTo: .title3)   // عنوان الشريط العلوي
         static let headline = readex(.semibold, 18, relativeTo: .headline) // نص الخيار
         static let button   = readex(.semibold, 17, relativeTo: .body)
+        static let label    = readex(.semibold, 15, relativeTo: .subheadline) // نص الأزرار الصغيرة
         static let caption  = readex(.medium, 14, relativeTo: .caption)    // فلنتعلم معاً
     }
 }
 
 // MARK: - Font registration
-// يسجّل خطوط Readex Pro من داخل التطبيق، فما نحتاج نعدّل Info.plist.
 
 enum FontRegistrar {
     static func registerBundledFonts() {
@@ -64,7 +71,7 @@ enum FontRegistrar {
     }
 }
 
-// MARK: - Helpers
+// MARK: - Color(hex:)
 
 extension Color {
     init(hex: UInt32, opacity: Double = 1) {
@@ -75,4 +82,3 @@ extension Color {
                   opacity: opacity)
     }
 }
-
