@@ -15,7 +15,7 @@ struct CellLocationView: View {
         VStack(spacing: 0) {
             pager
                 .frame(height: 440)
-                .overlay(alignment: .topLeading) { titlePill }
+                .overlay(alignment: .top) { topBar }
 
             VStack(spacing: DS.Space.md) {
                 Breadcrumb(current: viewModel.currentStep)
@@ -68,15 +68,23 @@ struct CellLocationView: View {
         .background(DS.Color.skySoft)
     }
 
-    private var titlePill: some View {
-        Text(viewModel.title)
-            .font(DS.Font.label)
-            .foregroundStyle(DS.Color.textPrimary)
-            .padding(.horizontal, DS.Space.xl)
-            .frame(height: 38)
-            .background(DS.Color.bgPrimary, in: Capsule())
-            .padding(.horizontal, DS.Space.lg)
-            .padding(.top, 52)
+    // MARK: Top bar — عنوان + رجوع
+
+    private var topBar: some View {
+        HStack {
+            Text(viewModel.title)
+                .font(DS.Font.label)
+                .foregroundStyle(DS.Color.textPrimary)
+                .padding(.horizontal, DS.Space.xl)
+                .frame(height: 38)
+                .background(DS.Color.bgPrimary, in: Capsule())
+
+            Spacer()
+
+            FloatingBackButton { viewModel.back(router: router) }
+        }
+        .padding(.horizontal, DS.Space.lg)
+        .padding(.top, 52)
     }
 }
 

@@ -41,6 +41,28 @@ struct TopBar: View {
     }
 }
 
+// MARK: - FloatingBackButton
+// زر رجوع دائري أبيض بظل — فوق الصور (04a، 04b)
+
+struct FloatingBackButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "chevron.backward")       // ينعكس تلقائيًا في RTL
+                .font(.system(size: 15, weight: .bold))
+                .foregroundStyle(DS.Color.textPrimary)
+                .frame(width: 38, height: 38)
+                .background(DS.Color.bgPrimary, in: Circle())
+                .shadow(color: .black.opacity(0.1), radius: 4, y: 2)
+                .frame(width: 44, height: 44)            // منطقة لمس ≥ 44
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("رجوع")
+    }
+}
+
 // MARK: - ScreenHeader
 
 struct ScreenHeader: View {

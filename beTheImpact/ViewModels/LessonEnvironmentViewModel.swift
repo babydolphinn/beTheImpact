@@ -31,7 +31,8 @@ final class LessonEnvironmentViewModel {
         router.push(.cellLocation)
     }
 
-    func close(router: AppRouter) {
+    /// زر الرجوع → الخريطة
+    func back(router: AppRouter) {
         router.pop()
     }
 }

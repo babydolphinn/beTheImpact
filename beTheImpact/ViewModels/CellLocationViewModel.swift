@@ -23,6 +23,11 @@ final class CellLocationViewModel {
         visited.insert(index)
     }
 
+    /// زر الرجوع → 04a
+    func back(router: AppRouter) {
+        router.pop()
+    }
+
     func next(router: AppRouter) {
         // TODO: router.push(...) — لما نبني 05 استكشاف الخلية
     }

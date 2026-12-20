@@ -70,7 +70,7 @@ struct LessonEnvironmentView: View {
         .environment(\.layoutDirection, .leftToRight)   // نستخدم إحداثيات التصميم كما هي
     }
 
-    // MARK: Top bar — عنوان الدرس + إغلاق
+    // MARK: Top bar — عنوان الدرس + رجوع
 
     private var topBar: some View {
         HStack {
@@ -83,20 +83,7 @@ struct LessonEnvironmentView: View {
 
             Spacer()
 
-            Button {
-                viewModel.close(router: router)
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(DS.Color.textPrimary)
-                    .frame(width: 36, height: 36)
-                    .background(DS.Color.bgPrimary, in: Circle())
-                    .shadow(color: .black.opacity(0.08), radius: 4, y: 2)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("إغلاق")
+            FloatingBackButton { viewModel.back(router: router) }
         }
     }
 
