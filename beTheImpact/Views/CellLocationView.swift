@@ -16,6 +16,13 @@ struct CellLocationView: View {
             pager
                 .frame(height: 440)
                 .overlay(alignment: .top) { topBar }
+                .overlay(alignment: .bottom) {
+                    if !viewModel.hasSwiped {
+                        SwipeHint()
+                            .padding(.bottom, DS.Space.lg)
+                            .transition(.opacity)
+                    }
+                }
 
             VStack(spacing: DS.Space.md) {
                 Breadcrumb(current: viewModel.currentStep)
@@ -28,16 +35,16 @@ struct CellLocationView: View {
 
                 Spacer(minLength: DS.Space.md)
 
-                ZStack {
+                BottomActionArea {
                     if viewModel.showsNextButton {
                         PrimaryButton(title: viewModel.nextButtonTitle) {
                             viewModel.next(router: router)
                         }
                         .transition(.opacity.combined(with: .move(edge: .bottom)))
+                    } else {
+                        Color.clear
                     }
                 }
-                .frame(height: 48)
-                .padding(.bottom, DS.Space.sm)
             }
             .padding(.horizontal, DS.Space.lg)
         }
@@ -45,6 +52,7 @@ struct CellLocationView: View {
         .ignoresSafeArea(edges: .top)
         .environment(\.layoutDirection, .rightToLeft)
         .animation(.snappy(duration: 0.3), value: viewModel.showsNextButton)
+        .animation(.easeOut(duration: 0.25), value: viewModel.hasSwiped)
         .onChange(of: viewModel.currentIndex) { _, index in
             viewModel.visit(index)
         }
@@ -71,19 +79,17 @@ struct CellLocationView: View {
     // MARK: Top bar — عنوان + رجوع
 
     private var topBar: some View {
-        HStack {
+        HStack(spacing: DS.Space.sm) {
+            FloatingBackButton { viewModel.back(router: router) }
             Text(viewModel.title)
                 .font(DS.Font.label)
                 .foregroundStyle(DS.Color.textPrimary)
                 .padding(.horizontal, DS.Space.xl)
                 .frame(height: 38)
                 .background(DS.Color.bgPrimary, in: Capsule())
-
             Spacer()
-
-            FloatingBackButton { viewModel.back(router: router) }
         }
-        .padding(.horizontal, DS.Space.lg)
+        .padding(.horizontal, DS.Space.md)
         .padding(.top, 52)
     }
 }

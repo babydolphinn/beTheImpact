@@ -33,13 +33,11 @@ struct SemesterSelectionView: View {
 
             Spacer(minLength: DS.Space.xl)
 
-            PrimaryButton(title: viewModel.startButtonTitle) {
-                viewModel.start(router: router)
+            BottomActionArea(pageCount: viewModel.pageCount, pageIndex: viewModel.pageIndex) {
+                PrimaryButton(title: viewModel.startButtonTitle) {
+                    viewModel.start(router: router)
+                }
             }
-
-            PageDots(count: viewModel.pageCount, current: viewModel.pageIndex)
-                .padding(.top, DS.Space.md)
-                .padding(.bottom, DS.Space.sm)
         }
         .screenStyle()
         .sensoryFeedback(.selection, trigger: viewModel.selected)

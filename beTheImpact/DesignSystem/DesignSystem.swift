@@ -35,6 +35,7 @@ enum DS {
         static let lg: CGFloat  = 16   // هامش الشاشة
         static let xl: CGFloat  = 24
         static let xxl: CGFloat = 32
+        static let bottomAction: CGFloat = 28   // مسافة الزر السفلي عن خط الآيفون (Home indicator)
     }
 
     enum Font {

@@ -34,7 +34,7 @@ struct LessonEnvironmentView: View {
                 }
 
                 topBar
-                    .padding(.horizontal, DS.Space.lg)
+                    .padding(.horizontal, DS.Space.md)
                     .padding(.top, 52)
             }
         }
@@ -65,6 +65,10 @@ struct LessonEnvironmentView: View {
             .position(x: 287 * scale, y: 440 * scale)
             .accessibilityLabel("البقرة")
             .accessibilityHint("اكتشف الخلية الحيوانية")
+
+            // مؤشر الضغط على البقرة
+            TapHint()
+                .position(x: 330 * scale, y: 512 * scale)
         }
         .frame(width: designWidth * scale, height: sceneHeight * scale)
         .environment(\.layoutDirection, .leftToRight)   // نستخدم إحداثيات التصميم كما هي
@@ -73,17 +77,15 @@ struct LessonEnvironmentView: View {
     // MARK: Top bar — عنوان الدرس + رجوع
 
     private var topBar: some View {
-        HStack {
+        HStack(spacing: DS.Space.sm) {
+            FloatingBackButton { viewModel.back(router: router) }
             Text(viewModel.title)
                 .font(DS.Font.label)
                 .foregroundStyle(DS.Color.textPrimary)
                 .padding(.horizontal, DS.Space.xl)
                 .frame(height: 38)
                 .background(DS.Color.bgPrimary, in: Capsule())
-
             Spacer()
-
-            FloatingBackButton { viewModel.back(router: router) }
         }
     }
 

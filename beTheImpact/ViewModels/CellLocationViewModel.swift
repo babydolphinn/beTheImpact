@@ -16,6 +16,9 @@ final class CellLocationViewModel {
 
     var currentStep: CellLocationStep { steps[currentIndex] }
 
+    /// مؤشر السحب يختفي بعد أول سحبة
+    var hasSwiped: Bool { visited.count > 1 }
+
     /// زر "التالي" يطلع بس لما يوصل آخر صفحة، ويبقى ظاهر بعدها
     var showsNextButton: Bool { visited.count == steps.count }
 

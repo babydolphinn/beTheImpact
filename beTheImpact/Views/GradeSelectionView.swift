@@ -33,13 +33,11 @@ struct GradeSelectionView: View {
 
             Spacer(minLength: DS.Space.xl)
 
-            PrimaryButton(title: viewModel.nextButtonTitle) {
-                viewModel.next(router: router)
+            BottomActionArea(pageCount: viewModel.pageCount, pageIndex: viewModel.pageIndex) {
+                PrimaryButton(title: viewModel.nextButtonTitle) {
+                    viewModel.next(router: router)
+                }
             }
-
-            PageDots(count: viewModel.pageCount, current: viewModel.pageIndex)
-                .padding(.top, DS.Space.md)
-                .padding(.bottom, DS.Space.sm)
         }
         .screenStyle()
         .sensoryFeedback(.selection, trigger: viewModel.selected)

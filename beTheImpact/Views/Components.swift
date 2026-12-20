@@ -49,7 +49,7 @@ struct FloatingBackButton: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: "chevron.backward")       // ينعكس تلقائيًا في RTL
+            Image(systemName: "chevron.left")           // مثل التصميم: سهم لليسار
                 .font(.system(size: 15, weight: .bold))
                 .foregroundStyle(DS.Color.textPrimary)
                 .frame(width: 38, height: 38)
@@ -136,6 +136,87 @@ struct PressableCapsuleStyle: ButtonStyle {
                         in: Capsule())
             .scaleEffect(configuration.isPressed ? 0.98 : 1)
             .animation(.snappy(duration: 0.15), value: configuration.isPressed)
+    }
+}
+
+// MARK: - BottomActionArea
+// الزر السفلي + النقاط بنفس المكان في كل الشاشات (فوق خط الآيفون)
+
+struct BottomActionArea<Content: View>: View {
+    var pageCount: Int? = nil             // بدون نقاط = نحجز نفس المساحة عشان الزر يبقى بنفس الارتفاع
+    var pageIndex: Int = 0
+    @ViewBuilder let button: () -> Content
+
+    var body: some View {
+        VStack(spacing: DS.Space.md) {
+            button()
+                .frame(height: 48)
+            if let pageCount {
+                PageDots(count: pageCount, current: pageIndex)
+            } else {
+                Color.clear.frame(height: 8)
+            }
+        }
+        .padding(.top, DS.Space.md)
+        .padding(.bottom, DS.Space.bottomAction)
+    }
+}
+
+// MARK: - TapHint
+// مؤشر "اضغط هنا" — يد تنبض داخل دائرة بيضاء
+
+struct TapHint: View {
+    @State private var pulse = false
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .stroke(DS.Color.amber, lineWidth: 3)
+                .frame(width: 52, height: 52)
+                .scaleEffect(pulse ? 1.35 : 1)
+                .opacity(pulse ? 0 : 0.9)
+            Image(systemName: "hand.tap.fill")
+                .font(.system(size: 22, weight: .semibold))
+                .foregroundStyle(DS.Color.textPrimary)
+                .frame(width: 48, height: 48)
+                .background(DS.Color.bgPrimary, in: Circle())
+                .shadow(color: .black.opacity(0.12), radius: 4, y: 2)
+                .scaleEffect(pulse ? 0.92 : 1)
+        }
+        .onAppear {
+            withAnimation(.easeOut(duration: 1.1).repeatForever(autoreverses: false)) { pulse = true }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+// MARK: - SwipeHint
+// مؤشر "اسحب" — يد تتحرك يمين ويسار بين سهمين
+
+struct SwipeHint: View {
+    @State private var move = false
+
+    var body: some View {
+        HStack(spacing: DS.Space.sm) {
+            Image(systemName: "chevron.left")
+            Image(systemName: "hand.point.up.left.fill")
+                .font(.system(size: 20, weight: .semibold))
+                .offset(x: move ? -10 : 10)
+            Image(systemName: "chevron.right")
+        }
+        .font(.system(size: 13, weight: .bold))
+        .foregroundStyle(DS.Color.textPrimary)
+        .padding(.horizontal, DS.Space.lg)
+        .frame(height: 40)
+        .background(DS.Color.bgPrimary, in: Capsule())
+        .shadow(color: .black.opacity(0.1), radius: 4, y: 2)
+        .environment(\.layoutDirection, .leftToRight)
+        .onAppear {
+            withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { move = true }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 
