@@ -40,6 +40,7 @@ struct MapView: View {
         .environment(\.layoutDirection, .rightToLeft)
         .animation(.snappy(duration: 0.25), value: viewModel.isLevelPickerOpen)
         .sensoryFeedback(.selection, trigger: viewModel.levelTitle)
+        .task { CellWorldAssets.shared.preload() }      // نجهّز عالم الخلايا من الحين
     }
 
     // MARK: Top bar — زر المستوى + النقاط
