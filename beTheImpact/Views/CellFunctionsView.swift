@@ -59,7 +59,9 @@ struct CellFunctionsView: View {
             case .ready:
                 RealityView { content in
                     content.camera = .virtual
+                    if let dome = await CellEnvironment.makeDome() { content.add(dome) }
                     if let root = viewModel.model?.root { content.add(root) }
+                    viewModel.camera.camera.far = 1500
                     content.add(viewModel.camera)
                 }
                 .gesture(

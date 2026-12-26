@@ -55,12 +55,16 @@ final class CellWorldViewModel {
     let camera = PerspectiveCamera()
     /// تجي بعد المشهد بشوي (من التحميل المسبق)
     var skyDome: Entity? { CellWorldAssets.shared.skyDome }
-    private var cowGlow: Entity?
     private var highlight: CowHighlight?
 
     /// البقرة اللي عليها التوهج (وحدة بس)
     static let questCowName = "Cow_1"
-    static let tapTargetName = "QuestCowTap"
+    static let tapTargetPrefix = "CowTap:"
+
+    // MARK: Zoom + transition
+    private(set) var isZooming = false             // يوقف السحب واللمس أثناء الزوم
+    private(set) var isShowingVideo = false
+    private var zoomTask: Task<Void, Never>?
 
     private let progress: LessonProgress
 
@@ -85,11 +89,15 @@ final class CellWorldViewModel {
             try await assets.load()
             guard let scene = assets.world else { return }
 
-            // منطقة اللمس على البقرة المميزة
-            if let old = scene.findEntity(named: Self.tapTargetName) { old.removeFromParent() }
-            if let cow = scene.findEntity(named: Self.questCowName) {
-                cowGlow = Self.makeTapTarget(around: cow, in: scene)
+            // منطقة لمس على كل بقرة (المشهد يُعاد استخدامه، فنشيل القديم أول)
+            for old in scene.children.filter({ $0.name.hasPrefix(Self.tapTargetPrefix) }) {
+                old.removeFromParent()
             }
+            let cows = Self.findCows(in: scene)
+            for cow in cows {
+                Self.makeTapTarget(around: cow, in: scene)
+            }
+            print("🐄 عدد الأبقار اللي تنضغط: \(cows.count)")
 
             clearView(in: scene)
             world = scene
@@ -122,6 +130,7 @@ final class CellWorldViewModel {
     // MARK: Gestures
 
     func drag(by translation: CGSize) {
+        guard !isZooming else { return }
         if yawAtDragStart == nil { yawAtDragStart = yaw; pitchAtDragStart = pitch }
         hasExplored = true
         yaw = (yawAtDragStart ?? yaw) - Float(translation.width) * 0.006
@@ -132,6 +141,7 @@ final class CellWorldViewModel {
     func endDrag() { yawAtDragStart = nil; pitchAtDragStart = nil }
 
     func pinch(by magnification: CGFloat) {
+        guard !isZooming else { return }
         if distanceAtPinchStart == nil { distanceAtPinchStart = distance }
         distance = min(max((distanceAtPinchStart ?? distance) / Float(magnification), 7), 40)
         updateCamera()
@@ -147,16 +157,55 @@ final class CellWorldViewModel {
 
     // MARK: Actions
 
-    /// الطالب لمس البقرة اللي تتوهج
+    /// الطالب لمس أي بقرة
     func tapped(_ entity: Entity) {
         var node: Entity? = entity
         while let current = node {
-            if current.name == Self.tapTargetName || current.name == Self.questCowName {
-                discover(.animalCell)
+            if current.name.hasPrefix(Self.tapTargetPrefix) {
+                zoom(toCowNamed: String(current.name.dropFirst(Self.tapTargetPrefix.count)))
                 return
             }
             node = current.parent
         }
+    }
+
+    /// يقرّب الكاميرا من البقرة وبعدها يشغّل المقطع
+    func zoom(toCowNamed name: String) {
+        guard !isZooming, let world, let cow = world.findEntity(named: name) else { return }
+        isZooming = true
+        hasExplored = true
+
+        let bounds = cow.visualBounds(relativeTo: nil)
+        let closeDistance = simd_length(bounds.extents) * 0.1    // أصغر = أقرب
+        let closePitch: Float = 0.2
+        let offset = SIMD3<Float>(sin(yaw) * cos(closePitch), sin(closePitch),
+                                  cos(yaw) * cos(closePitch)) * closeDistance
+        let goal = Entity()
+        goal.look(at: bounds.center, from: bounds.center + offset, relativeTo: nil)
+        camera.move(to: goal.transform, relativeTo: nil, duration: 1.8, timingFunction: .easeIn)
+
+        zoomTask = Task {
+            try? await Task.sleep(for: .seconds(1.67))
+            guard !Task.isCancelled else { return }
+            isShowingVideo = true
+        }
+    }
+
+    /// خلص المقطع (أو تخطّاه الطالب)
+    func finishTransition(router: AppRouter) {
+        guard isShowingVideo else { return }
+        isShowingVideo = false
+        discover(.animalCell)
+        continueLesson(router: router)
+    }
+
+    /// يرجّع الكاميرا لمكانها لما نطلع من الشاشة أو نرجع لها
+    func resetZoom() {
+        zoomTask?.cancel()
+        camera.stopAllAnimations()
+        isZooming = false
+        isShowingVideo = false
+        updateCamera()
     }
 
     func discover(_ item: Discovery) {
@@ -165,8 +214,6 @@ final class CellWorldViewModel {
         if item == .animalCell {
             highlight?.stop()                     // الوهج يطفى والبقرة ترجع تاكل مع الباقي
             highlight = nil
-            cowGlow?.removeFromParent()
-            cowGlow = nil
         }
     }
 
@@ -187,15 +234,20 @@ final class CellWorldViewModel {
 
     // MARK: Builders
 
+    /// يدور على الأبقار في كل مستويات المشهد (مو بس أول مستوى)
+    private static func findCows(in entity: Entity) -> [Entity] {
+        if entity.name.hasPrefix("Cow_") { return [entity] }
+        return entity.children.flatMap { findCows(in: $0) }
+    }
+
     /// منطقة لمس كبيرة على البقرة (أسهل للطالب)
-    private static func makeTapTarget(around cow: Entity, in world: Entity) -> Entity {
+    private static func makeTapTarget(around cow: Entity, in world: Entity) {
         let bounds = cow.visualBounds(relativeTo: world)
         let hit = Entity()
-        hit.name = tapTargetName
+        hit.name = tapTargetPrefix + cow.name
         world.addChild(hit)
         hit.setPosition(bounds.center, relativeTo: world)
         hit.components.set(CollisionComponent(shapes: [.generateBox(size: bounds.extents * 1.2)]))
         hit.components.set(InputTargetComponent())
-        return hit
     }
 }
