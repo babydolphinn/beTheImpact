@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import RealityKit
 
 struct BuildCellView: View {
     @Environment(AppRouter.self) private var router
@@ -15,6 +16,7 @@ struct BuildCellView: View {
     @State private var slotFrames: [CellPart: CGRect] = [:]
     @State private var cardFrames: [CellPart: CGRect] = [:]
     @GestureState private var isTouching = false
+    @State private var model: CellModel3D?
 
     private struct ActiveDrag {
         let part: CellPart
@@ -90,19 +92,28 @@ struct BuildCellView: View {
 
     private var stage: some View {
         GeometryReader { geo in
-            // مقاسات التصميم: المسرح 402×430 والخلية 300×340
+            // مقاسات التصميم: المسرح 402×430
             let k = min(geo.size.width / 402, geo.size.height / 430)
-            let mid = CGPoint(x: geo.size.width / 2, y: geo.size.height / 2)
 
             ZStack {
-                CellBody(hasMembrane: viewModel.placed.contains(.plasmaMembrane), scale: k)
-                    .frame(width: 306 * k, height: 346 * k)
-                    .position(mid)
+                if let model {
+                    RealityView { content in
+                        content.camera = .virtual
+                        content.add(model.root)
+                        let camera = PerspectiveCamera()
+                        camera.camera.fieldOfViewInDegrees = 50
+                        camera.look(at: [-0.2, -0.3, 0.33], from: [-0.2, 7.08, 3.9], relativeTo: nil)
+                        content.add(camera)
+                    }
+                    .allowsHitTesting(false)
 
-                ForEach(CellPart.challengeParts) { part in
-                    let offset = slotOffset(of: part)
-                    slot(for: part, scale: k)
-                        .position(x: mid.x + offset.width * k, y: mid.y + offset.height * k)
+                    ForEach(CellPart.challengeParts) { part in
+                        slot(for: part, scale: k)
+                            .position(slotPosition(of: part, model: model, in: geo.size))
+                    }
+                } else {
+                    ProgressView("نجهّز الخلية…")
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
         }
@@ -115,6 +126,21 @@ struct BuildCellView: View {
                     .transition(.scale(scale: 0.8).combined(with: .opacity))
             }
         }
+        .task { model = try? await CellModel3D.load() }
+    }
+
+    /// يحوّل مكان الجزء في المجسّم إلى نقطة على الشاشة
+    private func slotPosition(of part: CellPart, model: CellModel3D, in size: CGSize) -> CGPoint {
+        var point: SIMD3<Float> = model.focusBounds(of: part)?.center ?? .zero
+        if part == .plasmaMembrane, let box = model.bounds(of: part) {
+            point = box.center + SIMD3<Float>(box.extents.x * 0.36, box.extents.y / 2, box.extents.z * 0.3)
+        }
+        let d = point - SIMD3<Float>(-0.2, 7.08, 3.9)
+        let depth: Float = -(d.y * 0.9 + d.z * 0.436)
+        let up: Float = d.y * 0.436 - d.z * 0.9
+        let focal = Float(size.height / 2) / tan(25 * Float.pi / 180)
+        return CGPoint(x: size.width / 2 + CGFloat(d.x / depth * focal),
+                       y: size.height / 2 - CGFloat(up / depth * focal))
     }
 
     /// بُعد مركز كل مكان عن مركز الخلية (من التصميم)
@@ -135,7 +161,7 @@ struct BuildCellView: View {
             if !isPlaced {
                 DropSlot(icon: part.functionIcon, isTargeted: targetedSlot == part)
                     .transition(.opacity)
-            } else if part != .plasmaMembrane {              // الغشاء يظهر حول الخلية كلها
+            } else {
                 CellPartArt(part: part)
                     .transition(.scale(scale: 0.5).combined(with: .opacity))
             }
