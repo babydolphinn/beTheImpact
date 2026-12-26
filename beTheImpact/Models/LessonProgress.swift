@@ -11,37 +11,60 @@ final class LessonProgress {
     /// نسخة وحدة يشاركها التطبيق كله (الخريطة + شاشات الدروس)
     static let shared = LessonProgress()
 
-    private let storeKey = "completedLessonIDs"
+    /// كل نجمة = ١٠ نقاط
+    static let pointsPerStar = 10
+
+    private let completedKey = "completedLessons"
+    private let starsKey = "quizBestStars"
     private let defaults: UserDefaults
 
-    /// أرقام الدروس اللي خلّصها الطالب
-    private(set) var completed: Set<Int>
+    /// الدروس اللي خلّصها الطالب (Lesson.progressKey: المرحلة + الفصل + رقم الدرس)
+    private var completed: Set<String>
+
+    /// أعلى عدد نجوم أخذه الطالب في كل اختبار (Lesson.quizKey)
+    private var bestStars: [String: Int]
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        self.completed = Set(defaults.array(forKey: storeKey) as? [Int] ?? [])
+        self.completed = Set(defaults.stringArray(forKey: completedKey) ?? [])
+        self.bestStars = defaults.dictionary(forKey: starsKey) as? [String: Int] ?? [:]
         #if DEBUG
-        // مؤقت: نصفّر التقدّم مرة وحدة بعد تغيير قاعدة الفتح (الاختبار هو اللي يفتح الدرس الثاني)
-        if !defaults.bool(forKey: "progressRuleV2") {
+        // مؤقت: نصفّر التقدّم مرة وحدة بعد تغيير حساب النقاط (كل اختبار يُحسب مرة وحدة)
+        if !defaults.bool(forKey: "progressRuleV3") {
             reset()
-            defaults.set(true, forKey: "progressRuleV2")
+            defaults.set(true, forKey: "progressRuleV3")
         }
         #endif
     }
 
-    func isCompleted(_ lessonID: Int) -> Bool {
-        completed.contains(lessonID)
+    /// مجموع النقاط ★ في الخريطة: أفضل نتيجة لكل اختبار، مرة وحدة مهما كانت المرحلة
+    var totalPoints: Int {
+        bestStars.values.reduce(0, +) * Self.pointsPerStar
     }
 
-    /// يعلّم الدرس "منتهي" ويحفظه — هذا اللي يفتح الدرس اللي بعده
-    func complete(_ lessonID: Int) {
-        completed.insert(lessonID)
-        defaults.set(Array(completed), forKey: storeKey)
+    /// أرقام الدروس المنتهية في مرحلة وفصل معيّنين
+    func completedIDs(for grade: Grade, _ semester: Semester) -> Set<Int> {
+        Set((1...Lesson.count).filter {
+            completed.contains(Lesson.progressKey(grade, semester, id: $0))
+        })
+    }
+
+    /// يعلّم الدرس "منتهي" ويحفظه — هذا اللي يفتح الدرس اللي بعده.
+    /// إعادة الاختبار تبدّل نتيجة الدرس فقط إذا كانت النجوم أكثر من قبل (ما تنجمع عليها).
+    func complete(_ lesson: Lesson, stars: Int = 0) {
+        if stars > bestStars[lesson.quizKey, default: 0] {
+            bestStars[lesson.quizKey] = stars
+            defaults.set(bestStars, forKey: starsKey)
+        }
+        completed.insert(lesson.progressKey)
+        defaults.set(Array(completed), forKey: completedKey)
     }
 
     /// للتجربة: يرجّع كل الدروس من البداية
     func reset() {
         completed.removeAll()
-        defaults.removeObject(forKey: storeKey)
+        bestStars.removeAll()
+        defaults.removeObject(forKey: completedKey)
+        defaults.removeObject(forKey: starsKey)
     }
 }
