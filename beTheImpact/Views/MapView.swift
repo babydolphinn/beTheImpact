@@ -15,19 +15,26 @@ struct MapView: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            ScrollView {
+            if viewModel.isComingSoon {
                 VStack(spacing: 0) {
                     header
-                    LessonPath(
-                        lessons: viewModel.lessons,
-                        currentBadge: viewModel.currentBadge,
-                        onTap: { viewModel.open($0, router: router) }
-                    )
-                    .padding(.top, DS.Space.xl)
-                    .padding(.bottom, DS.Space.xxl)
+                    ComingSoonMessage()
                 }
+            } else {
+                ScrollView {
+                    VStack(spacing: 0) {
+                        header
+                        LessonPath(
+                            lessons: viewModel.lessons,
+                            currentBadge: viewModel.currentBadge,
+                            onTap: { viewModel.open($0, router: router) }
+                        )
+                        .padding(.top, DS.Space.xl)
+                        .padding(.bottom, DS.Space.xxl)
+                    }
+                }
+                .scrollIndicators(.hidden)
             }
-            .scrollIndicators(.hidden)
 
             topBar
                 .padding(.horizontal, DS.Space.lg)
@@ -40,7 +47,9 @@ struct MapView: View {
         .environment(\.layoutDirection, .rightToLeft)
         .animation(.snappy(duration: 0.25), value: viewModel.isLevelPickerOpen)
         .sensoryFeedback(.selection, trigger: viewModel.levelTitle)
-        .task { CellWorldAssets.shared.preload() }      // نجهّز عالم الخلايا من الحين
+        .task(id: viewModel.isComingSoon) {
+            if !viewModel.isComingSoon { CellWorldAssets.shared.preload() }   // نجهّز عالم الخلايا من الحين
+        }
     }
 
     // MARK: Top bar — زر المستوى + النقاط
@@ -142,6 +151,29 @@ struct MapView: View {
             .transition(.move(edge: .top).combined(with: .opacity))
         }
         .zIndex(1)
+    }
+}
+
+// MARK: - قريبًا (مستوى ما جهز محتواه)
+
+private struct ComingSoonMessage: View {
+    var body: some View {
+        VStack(spacing: DS.Space.sm) {
+            Image(systemName: "lock")
+                .font(.system(size: 28, weight: .medium))
+                .foregroundStyle(DS.Color.lockedIcon)
+                .frame(width: 88, height: 88)
+                .background(DS.Color.lockedBg, in: Circle())
+                .overlay(Circle().stroke(DS.Color.borderSubtle, lineWidth: 2))
+                .padding(.bottom, DS.Space.sm)
+                .accessibilityHidden(true)
+            Text("قريبًا")
+                .font(DS.Font.title2)
+                .foregroundStyle(DS.Color.textPrimary)
+            
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -294,8 +326,14 @@ private struct PickerChip: View {
     }
 }
 
-#Preview {
+#Preview("الخريطة") {
     let _ = FontRegistrar.registerBundledFonts()
-    MapView(grade: .first, semester: .first)
+    MapView(grade: .first, semester: .second)
+        .environment(AppRouter())
+}
+
+#Preview("قريبًا") {
+    let _ = FontRegistrar.registerBundledFonts()
+    MapView(grade: .second, semester: .first)
         .environment(AppRouter())
 }

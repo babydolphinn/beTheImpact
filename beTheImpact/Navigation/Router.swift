@@ -13,7 +13,11 @@ enum Route: Hashable {
     case map(Grade, Semester)            // 03a الخريطة
     case world(Lesson)                   // 04a عالم الخلايا (3D)
     case lesson(Lesson)                  // 05a وظائف الخلايا
-    case lessonQuiz(Lesson)              // نهاية الدرس: جزء الخلية + الاختبار
+    case lessonQuiz(Lesson)              // 07a التحدي: حل أو تخطَّ
+    case buildCell(Lesson)               // 07c ابنِ الخلية
+    case challengeResult(Lesson, ChallengeOutcome)   // 07b تخطّيت / 07d نجحت
+    case cellLocation                    // 04b موقع الخلية
+    case cellExplore(Lesson)             // 05 استكشاف الخلية (3D)
 }
 
 
@@ -35,6 +39,21 @@ final class AppRouter {
     /// يرجع أكثر من شاشة مرة وحدة (مثلًا من الاختبار للخريطة)
     func pop(_ count: Int) {
         path.removeLast(min(count, path.count))
+    }
+
+    /// يبدّل الشاشة الحالية (مثلًا التحدي ← النتيجة) عشان الرجوع ما يفتح تحدي منتهي
+    func replaceTop(with route: Route) {
+        guard !path.isEmpty else { return push(route) }
+        path[path.count - 1] = route
+    }
+
+    /// يرجع لخريطة الدروس من أي شاشة بعدها
+    func popToMap() {
+        let mapIndex = path.lastIndex { route in
+            if case .map = route { true } else { false }
+        }
+        guard let mapIndex else { return popToRoot() }
+        path.removeSubrange((mapIndex + 1)...)
     }
 
     func popToRoot() {
@@ -69,10 +88,18 @@ struct RootView: View {
             MapView(grade: grade, semester: semester)
         case .world(let lesson):
             CellWorldView(lesson: lesson)
+        case .lesson(let lesson):
             LessonView(lesson: lesson)
         case .lessonQuiz(let lesson):
             LessonQuizView(lesson: lesson)
+        case .buildCell(let lesson):
+            BuildCellView(lesson: lesson)
+        case .challengeResult(let lesson, let outcome):
+            ChallengeResultView(lesson: lesson, outcome: outcome)
+        case .cellLocation:
             CellLocationView()
+        case .cellExplore(let lesson):
+            CellExploreView(lesson: lesson)
         }
     }
 }
