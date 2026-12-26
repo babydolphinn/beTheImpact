@@ -26,6 +26,19 @@ enum DS {
         static let amberSoft     = SwiftUI.Color(hex: 0xFEF3C7)
         static let lockedBg      = SwiftUI.Color(hex: 0xF1F5F9)
         static let lockedIcon    = SwiftUI.Color(hex: 0x94A3B8)
+        static let error         = SwiftUI.Color(hex: 0xD70015)
+
+        // شاشات التحدي (07)
+        static let navySoft      = SwiftUI.Color(hex: 0x274A73)
+        static let navyMuted     = SwiftUI.Color(hex: 0x4A6C93)
+        static let stage         = SwiftUI.Color(hex: 0xEEF6FD)
+
+        // أجزاء الخلية
+        static let cytoplasm     = SwiftUI.Color(hex: 0xE0F4FE)
+        static let nucleus       = SwiftUI.Color(hex: 0x8E7CC3)
+        static let nucleusSoft   = SwiftUI.Color(hex: 0xD9D2F0)
+        static let mito          = SwiftUI.Color(hex: 0xE0A987)
+        static let mitoSoft      = SwiftUI.Color(hex: 0xF2D3BE)
     }
 
     enum Space {

@@ -14,21 +14,25 @@ final class MapViewModel {
     private(set) var grade: Grade
     private(set) var semester: Semester
     private let progress: LessonProgress
-    private(set) var points: Int
     var isLevelPickerOpen = false
 
-    init(grade: Grade, semester: Semester, points: Int = 0,
+    init(grade: Grade, semester: Semester,
          progress: LessonProgress = .shared) {
         self.grade = grade
         self.semester = semester
-        self.points = points
         self.progress = progress
     }
 
     /// تتحدّث تلقائيًا لما يتغيّر التقدّم (Observation)
     var lessons: [Lesson] {
-        Lesson.scienceLessons(for: grade, semester, completed: progress.completed)
+        Lesson.scienceLessons(for: grade, semester, completed: progress.completedIDs(for: grade, semester))
     }
+
+    /// المستوى ما جهز محتواه ← خريطة فاضية مع رسالة "قريبًا"
+    var isComingSoon: Bool { lessons.isEmpty }
+
+    /// مجموع النقاط من كل المراحل والدروس (أفضل نتيجة لكل درس) — يتحدّث تلقائيًا لما يخلّص الطالب اختبار
+    var points: Int { progress.totalPoints }
 
     /// النص اللي في زر تغيير المستوى: "أولى متوسط · الفصل الأول"
     var levelTitle: String { "\(grade.title) · \(semester.title)" }

@@ -48,18 +48,43 @@ struct Lesson: Identifiable, Hashable {
 
     let id: Int                       // رقم الدرس
     let title: String
+    var grade: Grade = .first
+    var semester: Semester = .first
     var status: Status
+
+    /// عدد الدروس في كل خريطة
+    static let count = 5
+
+    /// مفتاح نتيجة الاختبار. كل المراحل والفصول تعرض نفس الدروس حاليًا، فالاختبار واحد
+    /// ونقاطه تُحسب مرة وحدة وين ما فتحه الطالب.
+    /// لما يصير لمرحلة محتوى خاص فيها، نعطي اختبارها مفتاح مختلف هنا.
+    var quizKey: String { "lesson-\(id)" }
+
+    /// مفتاح "الدرس منتهي" — محفوظ لكل مرحلة وفصل
+    var progressKey: String { Self.progressKey(grade, semester, id: id) }
+
+    static func progressKey(_ grade: Grade, _ semester: Semester, id: Int) -> String {
+        "\(grade)-\(semester)-\(id)"             // مثال: first-second-1
+    }
 
     /// الدروس اللي لها محتوى فعلي (الباقي placeholders مقفلة)
     static let playableIDs: Set<Int> = [1, 2]
 
-    /// دروس العلوم — الحالة تُحسب من تقدّم الطالب:
+    /// المستويات اللي محتواها جاهز. الكتاب الحالي: العلوم — أولى متوسط، الجزء الثاني.
+    /// لما يجهز مستوى جديد نضيفه هنا، وتطلع خريطته بدل "قريبًا".
+    static func hasContent(_ grade: Grade, _ semester: Semester) -> Bool {
+        grade == .first && semester == .second
+    }
+
+    /// دروس العلوم (فاضية إذا المستوى ما جهز) — الحالة تُحسب من تقدّم الطالب:
     /// الدرس الأول مفتوح دايمًا، وكل درس يفتح لما يخلّص اللي قبله.
     static func scienceLessons(for grade: Grade, _ semester: Semester,
                                completed: Set<Int> = []) -> [Lesson] {
+        guard hasContent(grade, semester) else { return [] }
         let titles = [1: "عالم الخلايا", 2: "وظائف الخلايا", 3: "الدرس ٣", 4: "الدرس ٤", 5: "الدرس ٥"]
-        return (1...5).map { id in
-            Lesson(id: id, title: titles[id]!, status: status(of: id, completed: completed))
+        return (1...count).map { id in
+            Lesson(id: id, title: titles[id]!, grade: grade, semester: semester,
+                   status: status(of: id, completed: completed))
         }
     }
 
