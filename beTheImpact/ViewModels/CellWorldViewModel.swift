@@ -227,9 +227,9 @@ final class CellWorldViewModel {
         }
     }
 
-    /// "التالي" يكمّل الدرس (جزء الخلية الحيوانية + الاختبار) — ما يقفل الدرس هنا
+    /// "الخلية الحيوانية" أو "التالي" → 05 استكشاف الخلية (3D)
     func continueLesson(router: AppRouter) {
-        router.push(.lessonQuiz(lesson))
+        router.push(.cellExplore(lesson))
     }
 
     // MARK: Builders

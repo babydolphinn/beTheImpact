@@ -144,6 +144,9 @@ final class CellModel3D {
         return CellPart.allCases.first { "\($0)" == name }
     }
 
+    /// الكيانات اللي تكوّن الجزء (لصفحة الاستكشاف: التوهّج + العرض المكبّر)
+    func entities(of part: CellPart) -> [Entity] { parts[part] ?? [] }
+
     // MARK: Focus
 
     func bounds(of part: CellPart) -> BoundingBox? {

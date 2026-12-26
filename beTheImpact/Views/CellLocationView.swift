@@ -30,7 +30,7 @@ struct CellLocationView: View {
 
                 StepBar(count: viewModel.steps.count, current: viewModel.currentIndex)
 
-                SignVideoSlot(title: viewModel.currentStep.signTitle)
+                LocationSignVideoSlot(title: viewModel.currentStep.signTitle)
                     .padding(.top, DS.Space.md)
 
                 Spacer(minLength: DS.Space.md)
@@ -141,7 +141,7 @@ private struct StepBar: View {
 
 // MARK: - Sign video slot — مكان فيديو الإشارة
 
-private struct SignVideoSlot: View {
+private struct LocationSignVideoSlot: View {
     let title: String
 
     var body: some View {

@@ -32,6 +32,6 @@ final class CellLocationViewModel {
     }
 
     func next(router: AppRouter) {
-        // TODO: router.push(...) — لما نبني 05 استكشاف الخلية
+        // TODO: 04b ما لها مسار حاليًا — الاستكشاف يفتح من صفحة البقرة (CellWorldView)
     }
 }

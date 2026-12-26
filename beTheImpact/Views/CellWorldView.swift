@@ -22,7 +22,7 @@ struct CellWorldView: View {
                 ZStack(alignment: .bottom) {
                     scene
                     if viewModel.state == .ready && !viewModel.hasExplored {
-                        SwipeHint()
+                        CellWorldSwipeHint()
                             .padding(.bottom, DS.Space.lg)
                             .transition(.opacity)
                     }
@@ -128,7 +128,7 @@ struct CellWorldView: View {
 
 // MARK: - تلميح السحب  ←  ✋  →
 
-private struct SwipeHint: View {
+private struct CellWorldSwipeHint: View {
     @State private var nudge = false
 
     var body: some View {
@@ -172,7 +172,14 @@ private struct DiscoverSheet: View {
 
             HStack(spacing: DS.Space.md) {
                 ForEach(CellWorldViewModel.Discovery.allCases, id: \.self) { item in
-                    DiscoverCard(item: item, isFound: viewModel.discovered.contains(item))
+                    let isFound = viewModel.discovered.contains(item)
+                    if item == .animalCell && isFound {
+                        Button(action: onContinue) { DiscoverCard(item: item, isFound: true) }
+                            .buttonStyle(.plain)
+                            .accessibilityHint("يفتح الخلية الحيوانية ثلاثية الأبعاد")
+                    } else {
+                        DiscoverCard(item: item, isFound: isFound)
+                    }
                 }
             }
 
