@@ -128,14 +128,6 @@ private struct UnlockCard: View {
     }
 }
 
-// MARK: - أرقام عربية (١٢٣)
-
-private extension Int {
-    var arabicDigits: String {
-        formatted(.number.grouping(.never).locale(Locale(identifier: "ar_SA@numbers=arab")))
-    }
-}
-
 #Preview("07d نجحت") {
     let _ = FontRegistrar.registerBundledFonts()
     ChallengeResultView(lesson: Lesson(id: 1, title: "عالم الخلايا", status: .current),

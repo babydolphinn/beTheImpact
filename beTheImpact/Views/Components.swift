@@ -146,3 +146,11 @@ extension View {
             .environment(\.layoutDirection, .rightToLeft)
     }
 }
+
+// MARK: - أرقام عربية (١٢٣)
+
+extension Int {
+    var arabicDigits: String {
+        formatted(.number.grouping(.never).locale(Locale(identifier: "ar_SA@numbers=arab")))
+    }
+}

@@ -104,6 +104,9 @@ struct CellPartArt: View {
         case .nucleus:        NucleusArt()
         case .plasmaMembrane: MembraneArt()
         case .mitochondria:   MitochondriaArt()
+        case .cytoplasm:      CytoplasmArt()
+        case .vacuole:        VacuoleArt()
+        case .chromosomes:    ChromosomesArt()
         }
     }
 }
@@ -160,6 +163,76 @@ private struct MitochondriaArt: View {
                 }
             }
             .frame(width: w, height: h)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+private struct CytoplasmArt: View {
+    // أماكن الحبيبات نسبةً للمقاس
+    private let dots: [(x: CGFloat, y: CGFloat, size: CGFloat)] = [
+        (-0.22, -0.10, 0.10), (0.02, 0.14, 0.08), (0.20, -0.12, 0.08), (0.24, 0.12, 0.10), (-0.10, 0.10, 0.06)
+    ]
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            ZStack {
+                Ellipse().fill(DS.Color.skyLight.opacity(0.7))
+                Ellipse().strokeBorder(DS.Color.cytoplasmEdge, lineWidth: max(w * 0.045, 1.5))
+                ForEach(dots.indices, id: \.self) { i in
+                    Circle()
+                        .fill(DS.Color.sky)
+                        .frame(width: dots[i].size * w, height: dots[i].size * w)
+                        .offset(x: dots[i].x * w, y: dots[i].y * w)
+                }
+            }
+            .frame(width: w, height: min(geo.size.height, w * 0.82))
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+private struct VacuoleArt: View {
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            ZStack {
+                Ellipse().fill(DS.Color.skyLight)
+                Ellipse().strokeBorder(DS.Color.sky, lineWidth: max(w * 0.07, 2.5))
+                Circle()
+                    .fill(DS.Color.sky)
+                    .frame(width: w * 0.18, height: w * 0.18)
+                    .offset(x: w * 0.10, y: w * 0.08)
+                Capsule()
+                    .fill(.white.opacity(0.8))
+                    .frame(width: w * 0.22, height: w * 0.08)
+                    .offset(x: -w * 0.12, y: -w * 0.14)
+            }
+            .frame(width: w, height: min(geo.size.height, w * 0.82))
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+private struct ChromosomesArt: View {
+    var body: some View {
+        GeometryReader { geo in
+            let size = min(geo.size.width, geo.size.height)
+            ZStack {
+                ForEach([-1.0, 1.0], id: \.self) { side in
+                    Capsule()
+                        .fill(DS.Color.chromosome)
+                        .frame(width: size * 0.24, height: size * 0.96)
+                        .rotationEffect(.degrees(side * 24))
+                }
+                Circle()
+                    .fill(.white)
+                    .frame(width: size * 0.11, height: size * 0.11)
+            }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .accessibilityHidden(true)

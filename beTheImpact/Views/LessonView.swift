@@ -1,6 +1,6 @@
 //
 //  LessonView.swift
-//  View — 05a وظائف الخلايا (هيكل مبدئي لين نبني محتوى الدرس)
+//  View — يختار شاشة الدرس (الدروس اللي ما جهزت تطلع لها "قريبًا")
 //
 
 import SwiftUI
@@ -10,6 +10,13 @@ struct LessonView: View {
     let lesson: Lesson
 
     var body: some View {
+        switch lesson.id {
+        case 2:  CellFunctionsView(lesson: lesson)       // وظائف الخلايا
+        default: placeholder
+        }
+    }
+
+    private var placeholder: some View {
         VStack(spacing: 0) {
             TopBar(title: lesson.title) { router.pop() }
                 .padding(.horizontal, DS.Space.lg)

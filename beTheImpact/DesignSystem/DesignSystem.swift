@@ -39,6 +39,8 @@ enum DS {
         static let nucleusSoft   = SwiftUI.Color(hex: 0xD9D2F0)
         static let mito          = SwiftUI.Color(hex: 0xE0A987)
         static let mitoSoft      = SwiftUI.Color(hex: 0xF2D3BE)
+        static let cytoplasmEdge = SwiftUI.Color(hex: 0x8CCBEB)
+        static let chromosome    = SwiftUI.Color(hex: 0x6F57AE)
     }
 
     enum Space {

@@ -36,8 +36,8 @@ final class BuildCellViewModel {
 
     /// النقاط اللي بياخذها لو كمّل الحين: ٣٠، وتنقص ١٠ مع كل نجمة تروح
     var points: Int { stars * LessonProgress.pointsPerStar }
-    var isComplete: Bool { placed.count == CellPart.allCases.count }
-    var emptySlots: [CellPart] { CellPart.allCases.filter { !placed.contains($0) } }
+    var isComplete: Bool { placed.count == CellPart.challengeParts.count }
+    var emptySlots: [CellPart] { CellPart.challengeParts.filter { !placed.contains($0) } }
 
     // MARK: Actions
 

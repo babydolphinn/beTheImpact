@@ -99,7 +99,7 @@ struct BuildCellView: View {
                     .frame(width: 306 * k, height: 346 * k)
                     .position(mid)
 
-                ForEach(CellPart.allCases) { part in
+                ForEach(CellPart.challengeParts) { part in
                     let offset = slotOffset(of: part)
                     slot(for: part, scale: k)
                         .position(x: mid.x + offset.width * k, y: mid.y + offset.height * k)
@@ -123,6 +123,7 @@ struct BuildCellView: View {
         case .nucleus:        .zero
         case .mitochondria:   CGSize(width: -71, height: -95)
         case .plasmaMembrane: CGSize(width: 64, height: 95)
+        default:              .zero                      // مو من أجزاء التحدي
         }
     }
 
@@ -165,7 +166,7 @@ struct BuildCellView: View {
                 .accessibilityAddTraits(.isHeader)
 
             HStack(spacing: 14) {
-                ForEach(CellPart.allCases) { card(for: $0) }
+                ForEach(CellPart.challengeParts) { card(for: $0) }
             }
         }
         .padding(.horizontal, DS.Space.lg)
