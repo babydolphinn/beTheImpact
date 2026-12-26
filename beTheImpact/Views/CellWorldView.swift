@@ -33,8 +33,16 @@ struct CellWorldView: View {
 
             topBar
                 .padding(.horizontal, DS.Space.lg)
+
+            if viewModel.isShowingVideo {
+                TransitionVideoView { viewModel.finishTransition(router: router) }
+                    .transition(.opacity)
+            }
         }
         .environment(\.layoutDirection, .rightToLeft)
+        .animation(.easeIn(duration: 0.4), value: viewModel.isShowingVideo)
+        .onAppear { viewModel.resetZoom() }
+        .onDisappear { viewModel.resetZoom() }
         .animation(.snappy(duration: 0.3), value: viewModel.hasExplored)
         .animation(.snappy(duration: 0.3), value: viewModel.discovered)
         .sensoryFeedback(.success, trigger: viewModel.discovered)
@@ -84,7 +92,7 @@ struct CellWorldView: View {
             .accessibilityElement()
             .accessibilityLabel("مرج جبلي أخضر فيه بركة وورد وأشجار وأبقار، وحدة منها تلمع")
             .accessibilityHint("اسحب للف حول المشهد، وقرّب بإصبعين")
-            .accessibilityAction(named: "اكتشف البقرة اللي تلمع") { viewModel.discover(.animalCell) }
+            .accessibilityAction(named: "اكتشف البقرة اللي تلمع") { viewModel.zoom(toCowNamed: CellWorldViewModel.questCowName) }
         }
     }
 
