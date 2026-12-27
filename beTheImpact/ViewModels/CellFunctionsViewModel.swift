@@ -23,6 +23,8 @@ final class CellFunctionsViewModel {
 
     @ObservationIgnored private(set) var model: CellModel3D?
     @ObservationIgnored let camera = PerspectiveCamera()
+    /// شرح تفاعلي للنواة والميتوكندريا (CellFunctionDemo.swift)
+    @ObservationIgnored let demo = CellFunctionDemo()
 
     // MARK: Camera (تدور حول الخلية)
 
@@ -58,7 +60,10 @@ final class CellFunctionsViewModel {
     func load() async {
         guard model == nil else { return }
         do {
-            model = try await CellModel3D.load()
+            let loaded = try await CellModel3D.load()
+            loaded.liftVacuole()                      // الفجوة كانت مدفونة تحت السيتوبلازم
+            await demo.attach(to: loaded)
+            model = loaded
             state = .ready
         } catch {
             state = .failed(error.localizedDescription)
@@ -79,16 +84,33 @@ final class CellFunctionsViewModel {
         let distance = min(max(size * 2.1, 1.7), 7.2)
         zoomRange = (distance * 0.6)...(distance * 1.6)
         move(to: Orbit(target: box.center, pitch: part == .plasmaMembrane ? 0.75 : 1.0, distance: distance))
+
+        // النواة والميتوكندريا: بعد الزوم يبدأ الشرح التفاعلي
+        if part.hasFunctionDemo {
+            demo.begin(part) { [weak self] target, pitch, distance, duration in
+                self?.focusDemo(target: target, pitch: pitch, distance: distance, duration: duration)
+            }
+        }
+    }
+
+    /// الكاميرا وقت الشرح التفاعلي
+    private func focusDemo(target: SIMD3<Float>, pitch: Float, distance: Float, duration: Double) {
+        zoomRange = (distance * 0.6)...(distance * 1.6)
+        orbit = Orbit(target: target, pitch: pitch, distance: distance)
+        orbitAtDragStart = nil
+        camera.move(to: Self.transform(for: orbit), relativeTo: nil, duration: duration, timingFunction: .easeInOut)
     }
 
     func tapped(_ entity: Entity) {
         guard let part = model?.part(for: entity) else { return }
+        if demo.handleTap(on: part) { return }     // وقت الشرح: الضغطة له
         open(part)
     }
 
     /// "العودة إلى الخلية"
     func closePart() {
         guard selected != nil else { return }
+        demo.stop()
         selected = nil
         model?.highlight(nil)
         zoomRange = 4...11

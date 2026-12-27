@@ -62,7 +62,7 @@ final class CellExploreViewModel {
         guard model == nil else { return }
         do {
             let loaded = try await CellModel3D.load()
-            Self.liftVacuole(in: loaded)             // الفجوة كانت مدفونة تحت السيتوبلازم
+            loaded.liftVacuole()                     // الفجوة كانت مدفونة تحت السيتوبلازم
             model = loaded
             state = .ready
             startGlowLoop()
@@ -227,35 +227,5 @@ final class CellExploreViewModel {
             entity.components.set(comp)
         }
         for child in entity.children { setGlow(level, on: child) }
-    }
-
-    // MARK: Vacuole
-
-    /// الفجوة في المجسّم صغيرة ومدفونة تحت سطح السيتوبلازم، فما تبان ولا يبان ضوها.
-    /// نكبّرها شوي ونطلّعها فوق السطح بنفس مكانها (يمين النواة)، ونحرّك منطقة لمسها معها.
-    private static func liftVacuole(in model: CellModel3D) {
-        let root = model.root
-        guard let vacuole = model.entities(of: .vacuole).first,
-              let original = model.bounds(of: .vacuole),
-              let cytoplasm = model.bounds(of: .cytoplasm),
-              let membrane = model.bounds(of: .plasmaMembrane) else { return }
-
-        // اتجاه "فوق" = أنحف محور في السيتوبلازم، من جهة الوجه المقطوع (عكس قاع الغشاء)
-        let e = cytoplasm.extents
-        let axis = e.x < e.y ? (e.x < e.z ? 0 : 2) : (e.y < e.z ? 1 : 2)
-        let side: Float = cytoplasm.center[axis] >= membrane.center[axis] ? 1 : -1
-
-        vacuole.scale *= 1.8
-        let grown = vacuole.visualBounds(relativeTo: root)
-        let surface = side > 0 ? cytoplasm.max[axis] : cytoplasm.min[axis]
-        var target = original.center
-        target[axis] = surface + side * grown.extents[axis] * 0.3   // أغلبها فوق السطح
-        let delta = target - grown.center
-        vacuole.setPosition(vacuole.position(relativeTo: root) + delta, relativeTo: root)
-
-        if let hit = root.children.first(where: { $0.name == CellModel3D.tapPrefix + "\(CellPart.vacuole)" }) {
-            hit.position = target
-            hit.components.set(CollisionComponent(shapes: [.generateBox(size: max(grown.extents, SIMD3(repeating: 0.6)))]))
-        }
     }
 }

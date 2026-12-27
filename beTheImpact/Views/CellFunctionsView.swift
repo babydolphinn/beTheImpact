@@ -26,7 +26,11 @@ struct CellFunctionsView: View {
             // المشهد يبقى نفسه، والورقة السفلية بس تتبدّل
             Group {
                 if let part = viewModel.selected {
-                    PartFunctionSheet(part: part, onBack: viewModel.closePart)
+                    if let video = part.functionVideoName {
+                        FunctionVideoSheet(part: part, video: video, onBack: viewModel.closePart)
+                    } else {
+                        PartFunctionSheet(part: part, onBack: viewModel.closePart)
+                    }
                 } else {
                     PartsSheet(viewModel: viewModel) { viewModel.finish(router: router) }
                 }
