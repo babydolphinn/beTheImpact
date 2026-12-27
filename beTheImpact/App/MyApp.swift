@@ -6,13 +6,26 @@
 import SwiftUI
 
 @main struct MyApp: App {
+    @State private var isShowingSplash = true
+
     init() {
         FontRegistrar.registerBundledFonts()   // خط Readex Pro من Resources/Fonts
     }
 
     var body: some Scene {
         WindowGroup {
-            RootView()                          // 02a المرحلة → 02b الفصل → 03a الخريطة
+            ZStack {
+                RootView()                      // 02a المرحلة → 02b الفصل → 03a الخريطة
+                    .accessibilityHidden(isShowingSplash)
+
+                if isShowingSplash {            // حركة الشعار أول ما ينفتح التطبيق
+                    SplashView {
+                        withAnimation(.easeOut(duration: 0.4)) { isShowingSplash = false }
+                    }
+                    .transition(.opacity)
+                    .zIndex(1)
+                }
+            }
         }
     }
 }
