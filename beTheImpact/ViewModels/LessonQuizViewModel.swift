@@ -1,6 +1,6 @@
 //
 //  LessonQuizViewModel.swift
-//  ViewModel — نهاية الدرس: الاختبار (أو تخطّيه) هو اللي يقفل الدرس ويفتح اللي بعده
+//  ViewModel — 07a التحدي: حل أو تخطَّ
 //
 
 import Observation
@@ -15,9 +15,14 @@ final class LessonQuizViewModel {
         self.progress = progress
     }
 
-    /// الطالب خلّص الاختبار أو تخطّاه → الدرس منتهي، ونرجع للخريطة
-    func finish(router: AppRouter) {
-        progress.complete(lesson.id)
-        router.pop(2)                       // الاختبار ← المشهد ← الخريطة
+    /// "ابدأ التحدي" ← 07c
+    func start(router: AppRouter) {
+        router.push(.buildCell(lesson))
+    }
+
+    /// "تخطَّ" ← 07b: يفتح الدرس التالي بدون نقاط
+    func skip(router: AppRouter) {
+        progress.complete(lesson)
+        router.push(.challengeResult(lesson, .skipped))
     }
 }
