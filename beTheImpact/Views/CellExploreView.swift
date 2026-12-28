@@ -41,6 +41,7 @@ struct CellExploreView: View {
         .animation(.snappy(duration: 0.35), value: viewModel.selected)
         .sensoryFeedback(.selection, trigger: viewModel.selected)
         .task { await viewModel.load() }
+        .onAppear { LessonProgress.shared.setLastScreen(.explore, of: viewModel.lesson) }
         .onDisappear { viewModel.stop() }
     }
 
@@ -126,7 +127,7 @@ private struct DiscoverySheet: View {
                     .foregroundStyle(DS.Color.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                 if viewModel.isComplete {
-                    Text("أحسنت!")
+                    Text("أحسنت! 🎉")
                         .foregroundStyle(DS.Color.amber)
                         .transition(.scale.combined(with: .opacity))
                 }
@@ -158,6 +159,10 @@ private struct DiscoverySheet: View {
                 }
             }
             .padding(.top, DS.Space.md)
+
+            if !viewModel.discovered.isEmpty {
+                RestartButton { viewModel.restart() }
+            }
         }
         .exploreSheetStyle()
     }
@@ -233,6 +238,18 @@ private struct PartSignSheet: View {
                         .onEnded { _ in dragStartHeight = nil }
                 )
                 .accessibilityLabel("مقبض تغيير حجم المقطع")
+
+            // اسم الجزء فوق مقطع المترجم
+            HStack(spacing: DS.Space.sm) {
+                CellPartArt(part: part)
+                    .frame(width: 28, height: 28)
+                    .accessibilityHidden(true)
+                Text(part.title)
+                    .font(DS.Font.title3)
+                    .foregroundStyle(DS.Color.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            .frame(maxWidth: .infinity)
 
             PartSignVideo(part: part)
                 .frame(height: videoHeight)

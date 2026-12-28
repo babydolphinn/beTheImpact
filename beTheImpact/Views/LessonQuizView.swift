@@ -17,11 +17,11 @@ struct LessonQuizView: View {
         GeometryReader { geo in
         ScrollView {
             VStack(spacing: 0) {
-                // إشارة "تحدي" مكان الكلمة
-                SignClipView(resource: "challenge_sign")
+                // الجملة كاملة بلغة الإشارة، وتحتها نفس الجملة مكتوبة
+                SignClipView(resource: viewModel.signVideo)
                     .frame(width: 306)
                     .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(DS.Color.skyLight, lineWidth: 2))
-                    .accessibilityLabel("التحدي")
+                    .accessibilityLabel(viewModel.challengeTitle)
                     .accessibilityAddTraits(.isHeader)
 
                 Text(viewModel.challengeTitle)
@@ -38,6 +38,7 @@ struct LessonQuizView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) { actions }
         .background(DS.Color.actionPrimary.ignoresSafeArea())
         .environment(\.layoutDirection, .rightToLeft)
+        .onAppear { LessonProgress.shared.setLastScreen(.quiz, of: viewModel.lesson) }
     }
 
     private var actions: some View {

@@ -44,6 +44,10 @@ final class CellFunctionsViewModel {
     init(lesson: Lesson, progress: LessonProgress = .shared) {
         self.lesson = lesson
         self.progress = progress
+        // الوظائف اللي شافها قبل تبقى ✓
+        visited = Set(progress.found(in: lesson, .functions).compactMap { name in
+            CellPart.allCases.first { "\($0)" == name }
+        })
         camera.camera.fieldOfViewInDegrees = 50
         camera.transform = Self.transform(for: orbit)
     }
@@ -75,7 +79,9 @@ final class CellFunctionsViewModel {
     func open(_ part: CellPart) {
         guard state == .ready, selected == nil else { return }
         selected = part
-        visited.insert(part)
+        if visited.insert(part).inserted {
+            progress.saveFound(Set(visited.map { "\($0)" }), in: lesson, .functions)
+        }
         model?.highlight(part)
 
         guard let box = model?.focusBounds(of: part) else { return }
@@ -115,6 +121,13 @@ final class CellFunctionsViewModel {
         model?.highlight(nil)
         zoomRange = 4...11
         move(to: Self.home)
+    }
+
+    /// "ابدأ من جديد": كل الوظائف ترجع غير مشاهدة
+    func restart() {
+        progress.clearFound(in: lesson, .functions)
+        if selected != nil { closePart() }
+        visited = []
     }
 
     /// زر الرجوع: من الجزء للخلية، ومن الخلية للخريطة

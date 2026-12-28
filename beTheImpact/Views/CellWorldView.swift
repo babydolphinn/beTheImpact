@@ -42,7 +42,10 @@ struct CellWorldView: View {
         }
         .environment(\.layoutDirection, .rightToLeft)
         .animation(.easeIn(duration: 0.4), value: viewModel.isShowingVideo)
-        .onAppear { viewModel.resetZoom() }
+        .onAppear {
+            viewModel.resetZoom()
+            LessonProgress.shared.setLastScreen(.world, of: viewModel.lesson)
+        }
         .onDisappear { viewModel.resetZoom() }
         .animation(.easeOut(duration: 0.5), value: viewModel.state)
         .animation(.snappy(duration: 0.3), value: viewModel.hasExplored)
@@ -208,6 +211,8 @@ private struct DiscoverSheet: View {
             if viewModel.canContinue {
                 PrimaryButton(title: "التالي", action: onContinue)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
+                RestartButton { viewModel.restart() }
+                    .frame(maxWidth: .infinity)
             }
         }
         .padding(.horizontal, DS.Space.lg)

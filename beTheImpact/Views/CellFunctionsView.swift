@@ -42,6 +42,7 @@ struct CellFunctionsView: View {
         .animation(.snappy(duration: 0.35), value: viewModel.selected)
         .sensoryFeedback(.selection, trigger: viewModel.selected)
         .task { await viewModel.load() }
+        .onAppear { LessonProgress.shared.setLastScreen(.functions, of: viewModel.lesson) }
     }
 
     // MARK: 3D
@@ -127,7 +128,7 @@ private struct PartsSheet: View {
                     .foregroundStyle(DS.Color.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                 if viewModel.isComplete {
-                    Text("أحسنت!")
+                    Text("أحسنت! 🎉")
                         .foregroundStyle(DS.Color.amber)
                         .transition(.scale.combined(with: .opacity))
                 }
@@ -157,6 +158,10 @@ private struct PartsSheet: View {
                 }
             }
             .padding(.top, DS.Space.md)
+
+            if !viewModel.visited.isEmpty {
+                RestartButton { viewModel.restart() }
+            }
         }
         .sheetStyle()
     }

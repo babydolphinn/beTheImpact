@@ -6,6 +6,7 @@
 //  ١) StudentProfile  — المرحلة والفصل اللي اختارهم الطالب (وجوده = الطالب مو جديد، فنتخطى شاشات الاختيار)
 //  ٢) CompletedLesson — كل درس خلّصه الطالب (يفتح الدرس اللي بعده في الخريطة)
 //  ٣) QuizResult      — أفضل عدد نجوم في كل تحدي (منها تنحسب النقاط ★)
+//  ٤) LessonCheckpoint — وين وصل داخل الدرس: البقرة، الأجزاء اللي اكتشفها، الوظائف اللي شافها
 //
 
 import Foundation
@@ -61,10 +62,25 @@ final class QuizResult {
     }
 }
 
+// MARK: - وين وصل الطالب داخل الدرس (يبقى لو رجع أو قفل التطبيق)
+
+@Model
+final class LessonCheckpoint {
+    @Attribute(.unique) var key: String      // Lesson.progressKey + ":" + المرحلة (world / explore / functions)
+    var found: [String]                      // اللي اكتشفه: "animalCell"، "nucleus"، …
+    var updatedAt: Date
+
+    init(key: String, found: [String]) {
+        self.key = key
+        self.found = found
+        updatedAt = .now
+    }
+}
+
 // MARK: - الحاوية
 
 enum AppDatabase {
-    static let schema = Schema([StudentProfile.self, CompletedLesson.self, QuizResult.self])
+    static let schema = Schema([StudentProfile.self, CompletedLesson.self, QuizResult.self, LessonCheckpoint.self])
 
     /// ملف واحد على الجهاز يبقى بعد إغلاق التطبيق (يروح بس لو انحذف التطبيق)
     static let container: ModelContainer = {

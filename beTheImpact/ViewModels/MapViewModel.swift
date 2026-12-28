@@ -64,9 +64,20 @@ final class MapViewModel {
 
     func open(_ lesson: Lesson, router: AppRouter) {
         guard canOpen(lesson) else { return }
+        // نرجّعه لنفس الشاشة اللي طلع منها (والشاشات اللي قبلها تحتها عشان الرجوع)
+        let last = progress.lastScreen(of: lesson)
         switch lesson.id {
-        case 1:  router.push(.world(lesson))    // 04a عالم الخلايا (3D)
-        default: router.push(.lesson(lesson))   // 05a وظائف الخلايا
+        case 1:
+            switch last {
+            case .explore: router.push([.world(lesson), .cellExplore(lesson)])
+            case .quiz:    router.push([.world(lesson), .cellExplore(lesson), .lessonQuiz(lesson)])
+            default:       router.push(.world(lesson))      // 04a عالم الخلايا (3D)
+            }
+        default:
+            switch last {
+            case .quiz: router.push([.lesson(lesson), .lessonQuiz(lesson)])
+            default:    router.push(.lesson(lesson))         // 05a وظائف الخلايا
+            }
         }
     }
 }

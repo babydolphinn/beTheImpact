@@ -32,6 +32,11 @@ final class AppRouter {
         path.append(route)
     }
 
+    /// يفتح أكثر من شاشة مرة وحدة (نرجّع الطالب لمكانه داخل الدرس، والرجوع يمشي خطوة خطوة)
+    func push(_ routes: [Route]) {
+        path.append(contentsOf: routes)
+    }
+
     func pop() {
         guard !path.isEmpty else { return }
         path.removeLast()

@@ -42,8 +42,15 @@ final class CellExploreViewModel {
     @ObservationIgnored private var distanceAtPinchStart: Float?
     @ObservationIgnored private var zoomRange: ClosedRange<Float> = 4...11
 
-    init(lesson: Lesson) {
+    @ObservationIgnored private let progress: LessonProgress
+
+    init(lesson: Lesson, progress: LessonProgress = .shared) {
         self.lesson = lesson
+        self.progress = progress
+        // الأجزاء اللي اكتشفها قبل تبقى مكتشفة
+        discovered = Set(progress.found(in: lesson, .explore).compactMap { name in
+            CellPart.allCases.first { "\($0)" == name }
+        })
         camera.camera.fieldOfViewInDegrees = 50
         camera.camera.far = 1500                     // القبة نصف قطرها ٦٠٠
         camera.transform = Self.transform(for: orbit)
@@ -52,7 +59,8 @@ final class CellExploreViewModel {
     // MARK: Text
 
     /// الشريط العلوي: اسم الجزء لما يفتحه، وإلا "الخلية الحيوانية"
-    var title: String { selected?.title ?? "الخلية الحيوانية" }
+    /// العنوان ثابت — اسم الجزء يطلع تحت في ورقة المترجم
+    var title: String { "أجزاء الخلية" }
     var counter: String { "\(discovered.count.arabicDigits)/\(parts.count.arabicDigits)" }
     var isComplete: Bool { discovered.count == parts.count }
 
@@ -94,7 +102,9 @@ final class CellExploreViewModel {
         setAllGlow(0)                                 // نرجّع الألوان الأصلية قبل الإبراز
         clearHint()
         selected = part
-        discovered.insert(part)
+        if discovered.insert(part).inserted {
+            progress.saveFound(Set(discovered.map { "\($0)" }), in: lesson, .explore)
+        }
         model?.highlight(part)
 
         guard let box = model?.focusBounds(of: part) else { return }
@@ -113,6 +123,15 @@ final class CellExploreViewModel {
         zoomRange = 4...11
         move(to: Self.home)
         lastDiscovery = .now                          // نعطيه وقت يدوّر بنفسه قبل التلميح
+        refreshGlow()
+    }
+
+    /// "ابدأ من جديد": كل الأجزاء ترجع تضوي
+    func restart() {
+        progress.clearFound(in: lesson, .explore)
+        if selected != nil { closePart() }
+        discovered = []
+        lastDiscovery = .now
         refreshGlow()
     }
 

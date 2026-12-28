@@ -16,7 +16,10 @@ final class LessonQuizViewModel {
     }
 
     /// اسم التحدي تحت مقطع الإشارة
-    var challengeTitle: String { lesson.id == 2 ? "وظائف الخلايا" : "ابنِ الخلية" }
+    var challengeTitle: String { lesson.id == 2 ? "تحدي وظائف الخلايا" : "تحدي ابنِ الخلية" }
+
+    /// الجملة كاملة بلغة الإشارة (مكتبة لغة الإشارة السعودية): تحدي + عمل + خلوي / تحدي + بناء + خلوي
+    var signVideo: String { lesson.id == 2 ? "challenge_functions_sign" : "challenge_build_sign" }
 
     /// "ابدأ التحدي": الدرس ١ ← ابنِ الخلية (07c)، الدرس ٢ ← تحدي الوظائف
     func start(router: AppRouter) {

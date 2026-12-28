@@ -71,6 +71,11 @@ final class CellWorldViewModel {
     init(lesson: Lesson, progress: LessonProgress = .shared) {
         self.lesson = lesson
         self.progress = progress
+        // اكتشف البقرة قبل؟ نرجّعه لنفس المكان (الكرت مكتشف وزر "التالي" ظاهر)
+        discovered = Set(progress.found(in: lesson, .world).compactMap { name in
+            Discovery.allCases.first { "\($0)" == name }
+        })
+        if !discovered.isEmpty { hasExplored = true }
         camera.camera.fieldOfViewInDegrees = 50
         camera.camera.far = 1500
         updateCamera()
@@ -211,6 +216,7 @@ final class CellWorldViewModel {
     func discover(_ item: Discovery) {
         guard !discovered.contains(item) else { return }
         discovered.insert(item)
+        progress.saveFound(Set(discovered.map { "\($0)" }), in: lesson, .world)
         if item == .animalCell {
             highlight?.stop()                     // الوهج يطفى والبقرة ترجع تاكل مع الباقي
             highlight = nil
@@ -222,6 +228,18 @@ final class CellWorldViewModel {
         guard let world else { return }
         CellWorldNature.startMotion(in: world, except: Self.questCowName)
         if let cow = world.findEntity(named: Self.questCowName), !discovered.contains(.animalCell) {
+            highlight = CowHighlight(cow: cow)
+            highlight?.start()
+        }
+    }
+
+    /// "ابدأ من جديد": البقرة ترجع تلمع
+    func restart() {
+        progress.clearFound(in: lesson, .world)
+        discovered = []
+        hasExplored = false
+        resetZoom()
+        if let world, let cow = world.findEntity(named: Self.questCowName), highlight == nil {
             highlight = CowHighlight(cow: cow)
             highlight?.start()
         }

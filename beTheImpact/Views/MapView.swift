@@ -195,7 +195,7 @@ private struct LessonPath: View {
                     let center = position(for: index, width: w)
 
                     if index < lessons.count - 1 {
-                        PathDots(from: center, to: position(for: index + 1, width: w))
+                        PathDots(from: center, to: position(for: index + 1, width: w), isDone: lesson.status == .done)
                     }
 
                     LessonNode(lesson: lesson, badge: currentBadge, size: nodeSize) {
@@ -221,6 +221,7 @@ private struct LessonPath: View {
 private struct PathDots: View {
     let from: CGPoint
     let to: CGPoint
+    var isDone = false          // خلّص الدرس اللي قبلها ← النقاط تتلوّن
 
     var body: some View {
         let midY = (from.y + to.y) / 2 + 6
@@ -228,7 +229,7 @@ private struct PathDots: View {
         ForEach(0..<3, id: \.self) { i in
             let x = goingLeft ? 240 - CGFloat(i) * 40 : 160 + CGFloat(i) * 40
             Circle()
-                .fill(DS.Color.skyLight)
+                .fill(isDone ? DS.Color.amber : DS.Color.skyLight)
                 .frame(width: 10, height: 10)
                 .position(x: x, y: midY + CGFloat(2 - i) * 6)
         }
@@ -255,6 +256,9 @@ private struct LessonNode: View {
                         if lesson.id == 2 { FunctionsGlyph() } else { CellGlyph() }
                     case .done:
                         Circle().fill(DS.Color.actionPrimary).frame(width: size, height: size)
+                        Circle()                                    // حلقة رفيعة كهرمانية = الدرس مكتمل
+                            .strokeBorder(DS.Color.amber, lineWidth: 2.5)
+                            .frame(width: size + 14, height: size + 14)
                         Image(systemName: "checkmark")              // خلّص الدرس ← ✓ بدون توهج
                             .font(.system(size: 28, weight: .bold))
                             .foregroundStyle(.white)
