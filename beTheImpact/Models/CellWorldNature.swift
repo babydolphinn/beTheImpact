@@ -16,6 +16,7 @@ enum CellWorldNature {
     @MainActor
     static func enliven(_ world: Entity) {
         var rng = SeededRandom(seed: 20)
+        thinFoliage(in: world)
         greenGround(in: world)
         addSun(to: world)
         let height = heightSampler(world: world)
@@ -23,9 +24,9 @@ enum CellWorldNature {
         let cowSpots = cows.map { SIMD2($0.position(relativeTo: world).x, $0.position(relativeTo: world).z) }
 
         scatter(templates: templates(in: world, prefixes: ["IP_flower_gazania_", "IP_dandelion_01_"]),
-                count: 170, scale: 0.85...1.35, in: world, height: height, avoid: cowSpots, rng: &rng, sway: true)
+                count: 60, scale: 0.85...1.35, in: world, height: height, avoid: cowSpots, rng: &rng, sway: true)
         scatter(templates: templates(in: world, prefixes: ["IP_rock_moss_set_01_rock", "IP_rock_moss_set_02_rock", "IP_stone_01"]),
-                count: 22, scale: 0.7...1.3, in: world, height: height, avoid: cowSpots, rng: &rng, sway: false)
+                count: 12, scale: 0.7...1.3, in: world, height: height, avoid: cowSpots, rng: &rng, sway: false)
     }
 
     /// يشغّل كل الحركة — لازم ينادى بعد ما ينضاف المشهد للشاشة
@@ -43,12 +44,30 @@ enum CellWorldNature {
         playFileAnimations(world)
 
         // العشب والورد يتمايلون بهدوء
-        for clump in world.children where clump.name.hasPrefix("IP_grass_medium_02_inst") || clump.name.hasPrefix("Scatter_flower") {
+        // (نحدّد العدد: مئات الأنيميشن المتزامنة تثقل المشهد وتغرق السجل بأخطاء)
+        let swaying = world.children.filter {
+            $0.name.hasPrefix("IP_grass_medium_02_inst") || $0.name.hasPrefix("Scatter_flower")
+        }
+        for clump in swaying.prefix(40) {
             sway(clump, angle: 0.07, duration: Double.random(in: 2.2...3.6, using: &rng))
         }
         // الأبقار تاكل من العشب: تنزل راسها، تمضغ، وترفع — كل بقرة بتوقيت مختلف
         for cow in world.children where cow.name.hasPrefix("Cow_") && cow.name != highlighted {
             eat(cow, pause: Double.random(in: 1.5...4.0, using: &rng))
+        }
+    }
+
+    /// يخفف الغطاء النباتي الكثيف (آلاف المجسمات) — ما يأثر على محتوى الدرس (الأبقار والبركة والجبال)
+    @MainActor
+    private static func thinFoliage(in world: Entity) {
+        var grassIndex = 0
+        for child in Array(world.children) {
+            if child.name.hasPrefix("IP_fern_02_inst") || child.name.hasPrefix("IP_moss_01_inst") {
+                child.removeFromParent()                       // سراخس وطحلب: تفاصيل صغيرة جدًا
+            } else if child.name.hasPrefix("IP_grass_medium_02_inst") {
+                grassIndex += 1
+                if grassIndex % 3 != 0 { child.removeFromParent() }   // نبقي ثلث العشب بس
+            }
         }
     }
 
@@ -76,7 +95,7 @@ enum CellWorldNature {
         let sun = DirectionalLight()
         sun.light.color = UIColor(red: 1, green: 0.95, blue: 0.85, alpha: 1)
         sun.light.intensity = 3200
-        sun.shadow = DirectionalLightComponent.Shadow(maximumDistance: 40, depthBias: 2)
+        // بدون ظلال: ظلال المشهد الكبير ثقيلة جدًا على الجوال
         sun.look(at: .zero, from: [-12, 18, 10], relativeTo: nil)
         world.addChild(sun)
     }
@@ -201,10 +220,14 @@ enum CellWorldNature {
         if let ground = world.findEntity(named: "Ground") {
             visit(ground) { entity in
                 guard let mesh = entity.components[ModelComponent.self]?.mesh else { return }
+                // المصفوفة تنحسب مرة وحدة لكل مجسم (بدل convert لكل نقطة — كان بطيء جدًا)
+                let matrix = entity.transformMatrix(relativeTo: world)
                 for model in mesh.contents.models {
                     for part in model.parts {
-                        for p in part.positions {
-                            let w = entity.convert(position: p, to: world)
+                        // نقرأ كل ٤ نقاط بس — دقة كافية للورد وأسرع بكثير
+                        for p in part.positions.enumerated().lazy.filter({ $0.offset % 4 == 0 }).map(\.element) {
+                            let h = matrix * SIMD4<Float>(p.x, p.y, p.z, 1)
+                            let w = SIMD3<Float>(h.x, h.y, h.z)
                             let key = SIMD2<Int32>(Int32((w.x).rounded()), Int32((w.z).rounded()))
                             cells[key] = max(cells[key] ?? -.infinity, w.y)
                         }

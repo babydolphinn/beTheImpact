@@ -28,8 +28,9 @@ final class CowHighlight {
             while !Task.isCancelled {
                 let glow = Float((sin(t * 2 * .pi / 2.6) + 1) / 2)     // 0 → 1 → 0
                 self?.applyGlow(glow)
-                try? await Task.sleep(for: .milliseconds(50))
-                t += 0.05
+                // تحديث المواد مكلف — النبض بطيء فيكفي ٨ مرات بالثانية
+                try? await Task.sleep(for: .milliseconds(120))
+                t += 0.12
             }
         }
     }

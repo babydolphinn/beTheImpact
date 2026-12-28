@@ -10,6 +10,7 @@ import SwiftUI
 
     init() {
         FontRegistrar.registerBundledFonts()   // خط Readex Pro من Resources/Fonts
+        CellWorldAssets.shared.preload()       // تحميل المشهد ثلاثي الأبعاد من أول تشغيل، فيكون جاهز لما يفتح الدرس
     }
 
     var body: some Scene {

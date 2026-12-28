@@ -44,7 +44,7 @@ final class CellWorldAssets {
         // ١) المشهد نفسه — أول ما يجهز نعرضه
         let scene = try await Entity(named: "CellWorld", in: .main)
         scene.name = "CellWorld"
-        CellWorldNature.enliven(scene)          // أخضر + ورد وصخور + شمس (الحركة تبدأ لما يظهر)          // أخضر + ورد وصخور + شمس + حركة
+        CellWorldNature.enliven(scene)          // أخضر + ورد وصخور + شمس (الحركة تبدأ لما يظهر)
         world = scene
 
         // ٢) السماء والإضاءة بعدين بالخلفية — ما توقف عرض المشهد

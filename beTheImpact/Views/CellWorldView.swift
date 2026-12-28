@@ -5,6 +5,7 @@
 
 import SwiftUI
 import RealityKit
+import UIKit
 
 struct CellWorldView: View {
     @Environment(AppRouter.self) private var router
@@ -43,6 +44,7 @@ struct CellWorldView: View {
         .animation(.easeIn(duration: 0.4), value: viewModel.isShowingVideo)
         .onAppear { viewModel.resetZoom() }
         .onDisappear { viewModel.resetZoom() }
+        .animation(.easeOut(duration: 0.5), value: viewModel.state)
         .animation(.snappy(duration: 0.3), value: viewModel.hasExplored)
         .animation(.snappy(duration: 0.3), value: viewModel.discovered)
         .sensoryFeedback(.success, trigger: viewModel.discovered)
@@ -55,10 +57,24 @@ struct CellWorldView: View {
     private var scene: some View {
         switch viewModel.state {
         case .loading:
-            ProgressView("نجهّز عالم الخلايا…")
-                .font(DS.Font.caption)
-                .foregroundStyle(DS.Color.textSecondary)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // صورة السماء تظهر فورًا بدل شاشة فاضية، والمشهد يطلع فوقها أول ما يجهز
+            ZStack {
+                if let sky = Self.skyPlaceholder {
+                    Image(uiImage: sky)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .clipped()
+                }
+                ProgressView("نجهّز عالم الخلايا…")
+                    .font(DS.Font.caption)
+                    .foregroundStyle(DS.Color.textPrimary)
+                    .padding(.horizontal, DS.Space.lg)
+                    .padding(.vertical, DS.Space.sm)
+                    .background(.ultraThinMaterial, in: Capsule())
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .transition(.opacity)
 
         case .failed(let message):
             ContentUnavailableView("ما قدرنا نفتح المشهد", systemImage: "exclamationmark.triangle",
@@ -95,6 +111,12 @@ struct CellWorldView: View {
             .accessibilityAction(named: "اكتشف البقرة اللي تلمع") { viewModel.zoom(toCowNamed: CellWorldViewModel.questCowName) }
         }
     }
+
+    /// صورة السماء (خفيفة) — تنقرى مرة وحدة بس
+    private static let skyPlaceholder: UIImage? = {
+        guard let url = Bundle.main.url(forResource: "Sky", withExtension: "jpg") else { return nil }
+        return UIImage(contentsOfFile: url.path)
+    }()
 
     // MARK: Top bar — رجوع + العنوان
 
