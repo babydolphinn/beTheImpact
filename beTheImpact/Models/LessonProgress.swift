@@ -1,12 +1,17 @@
 //
 //  LessonProgress.swift
-//  Model — تقدّم الطالب في الدروس (يُحفظ على الجهاز)
+//  Model — تقدّم الطالب في الدروس (محفوظ بـ SwiftData في AppDatabase)
+//
+//  نفس الواجهة اللي تستخدمها الشاشات (completedIDs / complete / totalPoints)،
+//  بس الحفظ صار في قاعدة بيانات SwiftData بدل UserDefaults، ومعه المرحلة والفصل.
 //
 
 import Foundation
 import Observation
+import SwiftData
 
 @Observable
+@MainActor
 final class LessonProgress {
     /// نسخة وحدة يشاركها التطبيق كله (الخريطة + شاشات الدروس)
     static let shared = LessonProgress()
@@ -14,28 +19,41 @@ final class LessonProgress {
     /// كل نجمة = ١٠ نقاط
     static let pointsPerStar = 10
 
-    private let completedKey = "completedLessons"
-    private let starsKey = "quizBestStars"
-    private let defaults: UserDefaults
+    @ObservationIgnored private let context: ModelContext
 
-    /// الدروس اللي خلّصها الطالب (Lesson.progressKey: المرحلة + الفصل + رقم الدرس)
-    private var completed: Set<String>
+    /// نسخة في الذاكرة من اللي في القاعدة (عشان الخريطة تتحدّث فورًا)
+    private var completed: Set<String> = []
+    private var bestStars: [String: Int] = [:]
+    private(set) var profile: StudentProfile?
 
-    /// أعلى عدد نجوم أخذه الطالب في كل اختبار (Lesson.quizKey)
-    private var bestStars: [String: Int]
-
-    init(defaults: UserDefaults = .standard) {
-        self.defaults = defaults
-        self.completed = Set(defaults.stringArray(forKey: completedKey) ?? [])
-        self.bestStars = defaults.dictionary(forKey: starsKey) as? [String: Int] ?? [:]
-        #if DEBUG
-        // مؤقت: نصفّر التقدّم مرة وحدة بعد تغيير حساب النقاط (كل اختبار يُحسب مرة وحدة)
-        if !defaults.bool(forKey: "progressRuleV3") {
-            reset()
-            defaults.set(true, forKey: "progressRuleV3")
-        }
-        #endif
+    init(container: ModelContainer = AppDatabase.container) {
+        context = container.mainContext
+        importOldUserDefaultsIfNeeded()
+        reload()
     }
+
+    // MARK: المرحلة والفصل
+
+    /// الطالب اختار مرحلته وفصله قبل؟ (لو إيه نفتح الخريطة على طول بدون شاشات الاختيار)
+    var savedLevel: (grade: Grade, semester: Semester)? {
+        profile.map { ($0.grade, $0.semester) }
+    }
+
+    /// يحفظ المرحلة والفصل (من شاشة الفصل، أو لما يغيّر المستوى من الخريطة)
+    func saveLevel(_ grade: Grade, _ semester: Semester) {
+        if let profile {
+            profile.gradeKey = "\(grade)"
+            profile.semesterKey = "\(semester)"
+            profile.updatedAt = .now
+        } else {
+            let new = StudentProfile(grade: grade, semester: semester)
+            context.insert(new)
+            profile = new
+        }
+        save()
+    }
+
+    // MARK: الدروس والنقاط
 
     /// مجموع النقاط ★ في الخريطة: أفضل نتيجة لكل اختبار، مرة وحدة مهما كانت المرحلة
     var totalPoints: Int {
@@ -53,18 +71,67 @@ final class LessonProgress {
     /// إعادة الاختبار تبدّل نتيجة الدرس فقط إذا كانت النجوم أكثر من قبل (ما تنجمع عليها).
     func complete(_ lesson: Lesson, stars: Int = 0) {
         if stars > bestStars[lesson.quizKey, default: 0] {
+            if let result = fetchQuiz(lesson.quizKey) {
+                result.bestStars = stars
+                result.updatedAt = .now
+            } else {
+                context.insert(QuizResult(quizKey: lesson.quizKey, bestStars: stars))
+            }
             bestStars[lesson.quizKey] = stars
-            defaults.set(bestStars, forKey: starsKey)
         }
-        completed.insert(lesson.progressKey)
-        defaults.set(Array(completed), forKey: completedKey)
+        if !completed.contains(lesson.progressKey) {
+            context.insert(CompletedLesson(key: lesson.progressKey, lessonID: lesson.id))
+            completed.insert(lesson.progressKey)
+        }
+        save()
     }
 
-    /// للتجربة: يرجّع كل الدروس من البداية
+    /// للتجربة: يرجّع كل الدروس من البداية (المرحلة والفصل يبقون)
     func reset() {
+        try? context.delete(model: CompletedLesson.self)
+        try? context.delete(model: QuizResult.self)
+        save()
         completed.removeAll()
         bestStars.removeAll()
-        defaults.removeObject(forKey: completedKey)
-        defaults.removeObject(forKey: starsKey)
+    }
+
+    // MARK: Private
+
+    private func reload() {
+        let lessons = (try? context.fetch(FetchDescriptor<CompletedLesson>())) ?? []
+        completed = Set(lessons.map(\.key))
+        let quizzes = (try? context.fetch(FetchDescriptor<QuizResult>())) ?? []
+        bestStars = Dictionary(quizzes.map { ($0.quizKey, $0.bestStars) }, uniquingKeysWith: max)
+        var latest = FetchDescriptor<StudentProfile>(sortBy: [SortDescriptor(\.updatedAt, order: .reverse)])
+        latest.fetchLimit = 1
+        profile = try? context.fetch(latest).first
+    }
+
+    private func fetchQuiz(_ key: String) -> QuizResult? {
+        var descriptor = FetchDescriptor<QuizResult>(predicate: #Predicate { $0.quizKey == key })
+        descriptor.fetchLimit = 1
+        return try? context.fetch(descriptor).first
+    }
+
+    private func save() {
+        do { try context.save() } catch { print("⚠️ SwiftData save: \(error)") }
+    }
+
+    /// مرة وحدة: ننقل التقدّم القديم من UserDefaults للقاعدة (عشان ما يضيع شي)
+    private func importOldUserDefaultsIfNeeded() {
+        let defaults = UserDefaults.standard
+        let flag = "movedProgressToSwiftData"
+        guard !defaults.bool(forKey: flag) else { return }
+        for key in defaults.stringArray(forKey: "completedLessons") ?? [] {
+            let id = Int(key.split(separator: "-").last ?? "") ?? 0
+            context.insert(CompletedLesson(key: key, lessonID: id))
+        }
+        for (key, stars) in defaults.dictionary(forKey: "quizBestStars") as? [String: Int] ?? [:] {
+            context.insert(QuizResult(quizKey: key, bestStars: stars))
+        }
+        save()
+        defaults.removeObject(forKey: "completedLessons")
+        defaults.removeObject(forKey: "quizBestStars")
+        defaults.set(true, forKey: flag)
     }
 }

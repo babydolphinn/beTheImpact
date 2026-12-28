@@ -121,10 +121,15 @@ private struct DiscoverySheet: View {
         VStack(spacing: DS.Space.md) {
             ExploreSheetHandle()
 
-            HStack {
+            HStack(spacing: DS.Space.sm) {
                 Text("الأجزاء المكتشفة")
                     .foregroundStyle(DS.Color.textPrimary)
                     .accessibilityAddTraits(.isHeader)
+                if viewModel.isComplete {
+                    Text("أحسنت!")
+                        .foregroundStyle(DS.Color.amber)
+                        .transition(.scale.combined(with: .opacity))
+                }
                 Spacer()
                 Text(viewModel.counter)
                     .foregroundStyle(DS.Color.amber)
@@ -145,12 +150,7 @@ private struct DiscoverySheet: View {
 
             Group {
                 if viewModel.isComplete {
-                    VStack(spacing: DS.Space.lg) {
-                        Text("أحسنت!")
-                            .font(DS.Font.headline)
-                            .foregroundStyle(DS.Color.textPrimary)
-                        ChallengeButton(title: "متابعة", action: onFinish)
-                    }
+                    ChallengeButton(title: "متابعة", action: onFinish)
                 } else {
                     Label("اضغط على الأجزاء اللي تضوي لتكتشفها", systemImage: "hand.tap")
                         .font(DS.Font.caption)

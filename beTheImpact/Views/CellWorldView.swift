@@ -193,7 +193,7 @@ private struct DiscoverSheet: View {
                 .accessibilityAddTraits(.isHeader)
 
             HStack(spacing: DS.Space.md) {
-                ForEach(CellWorldViewModel.Discovery.allCases, id: \.self) { item in
+                ForEach([CellWorldViewModel.Discovery.animalCell], id: \.self) { item in   // الخلية الحيوانية بس
                     let isFound = viewModel.discovered.contains(item)
                     if item == .animalCell && isFound {
                         Button(action: onContinue) { DiscoverCard(item: item, isFound: true) }

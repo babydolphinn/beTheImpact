@@ -15,9 +15,12 @@ final class LessonQuizViewModel {
         self.progress = progress
     }
 
-    /// "ابدأ التحدي" ← 07c
+    /// اسم التحدي تحت مقطع الإشارة
+    var challengeTitle: String { lesson.id == 2 ? "وظائف الخلايا" : "ابنِ الخلية" }
+
+    /// "ابدأ التحدي": الدرس ١ ← ابنِ الخلية (07c)، الدرس ٢ ← تحدي الوظائف
     func start(router: AppRouter) {
-        router.push(.buildCell(lesson))
+        router.push(lesson.id == 2 ? .functionsQuiz(lesson) : .buildCell(lesson))
     }
 
     /// "تخطَّ" ← 07b: يفتح الدرس التالي بدون نقاط

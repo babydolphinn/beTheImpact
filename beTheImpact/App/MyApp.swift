@@ -4,6 +4,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 @main struct MyApp: App {
     @State private var isShowingSplash = true
@@ -27,6 +28,7 @@ import SwiftUI
                     .zIndex(1)
                 }
             }
+            .modelContainer(AppDatabase.container)     // SwiftData: تقدّم الطالب ومرحلته محفوظين على الجهاز
         }
     }
 }

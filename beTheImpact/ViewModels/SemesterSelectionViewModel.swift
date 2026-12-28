@@ -31,7 +31,9 @@ final class SemesterSelectionViewModel {
         selected = semester
     }
 
+    /// "ابدأ": نحفظ المرحلة والفصل (SwiftData) — المرة الجاية يفتح التطبيق على الخريطة مباشرة
     func start(router: AppRouter) {
+        LessonProgress.shared.saveLevel(grade, selected)
         router.push(.map(grade, selected))
     }
 

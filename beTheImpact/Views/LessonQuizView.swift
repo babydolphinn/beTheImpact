@@ -14,27 +14,24 @@ struct LessonQuizView: View {
     }
 
     var body: some View {
+        GeometryReader { geo in
         ScrollView {
             VStack(spacing: 0) {
-                Text("التحدي")
-                    .font(DS.Font.readex(.bold, 40, relativeTo: .largeTitle))
-                    .foregroundStyle(.white)
+                // إشارة "تحدي" مكان الكلمة
+                SignClipView(resource: "challenge_sign")
+                    .frame(width: 306)
+                    .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(DS.Color.skyLight, lineWidth: 2))
+                    .accessibilityLabel("التحدي")
                     .accessibilityAddTraits(.isHeader)
 
-                Text("ابنِ الخلية")
-                    .font(DS.Font.headline)
+                Text(viewModel.challengeTitle)
+                    .font(DS.Font.readex(.bold, 24, relativeTo: .title2))
                     .foregroundStyle(DS.Color.sky)
-                    .padding(.top, DS.Space.md)
-
-                CellPreview()
-                    .padding(.top, DS.Space.md)
-
-                SignVideoSlot(label: "إشارة: التحدي")
-                    .padding(.top, DS.Space.xxl)
+                    .padding(.top, DS.Space.xl)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.top, 60)
-            .padding(.bottom, DS.Space.lg)
+            .padding(.vertical, DS.Space.lg)
+            .frame(maxWidth: .infinity, minHeight: geo.size.height)     // الإشارة والاسم في نص الشاشة
+        }
         }
         .scrollIndicators(.hidden)
         .scrollBounceBehavior(.basedOnSize)

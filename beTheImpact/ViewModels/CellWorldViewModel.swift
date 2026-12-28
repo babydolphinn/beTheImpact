@@ -21,7 +21,7 @@ final class CellWorldViewModel {
 
         var title: String {
             switch self {
-            case .animalCell: "الخلية حيوانية"
+            case .animalCell: "الخلية الحيوانية"
             case .plantCell:  "الخلية نباتية"
             }
         }

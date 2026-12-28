@@ -248,13 +248,14 @@ private struct LessonNode: View {
                 ZStack {
                     switch lesson.status {
                     case .current:
+                        GlowPulse(size: size)                       // توهج "أنت هنا" حول الدرس الحالي
                         Circle().fill(DS.Color.skySoft).frame(width: size + 24, height: size + 24)
                         Circle().fill(DS.Color.actionPrimary).frame(width: size, height: size)
                             .overlay(Circle().stroke(DS.Color.sky, lineWidth: 4))
-                        CellGlyph()
+                        if lesson.id == 2 { FunctionsGlyph() } else { CellGlyph() }
                     case .done:
                         Circle().fill(DS.Color.actionPrimary).frame(width: size, height: size)
-                        Image(systemName: "checkmark")
+                        Image(systemName: "checkmark")              // خلّص الدرس ← ✓ بدون توهج
                             .font(.system(size: 28, weight: .bold))
                             .foregroundStyle(.white)
                     case .locked:
@@ -286,6 +287,40 @@ private struct LessonNode: View {
         .buttonStyle(.plain)
         .allowsHitTesting(lesson.status != .locked)   // بدون تعتيم، نفس شكل التصميم
         .accessibilityLabel(lesson.status == .locked ? "\(lesson.title)، مقفل" : lesson.title)
+    }
+}
+
+/// توهج ينبض حول الدرس الحالي (يطفى لما يخلص الدرس)
+private struct GlowPulse: View {
+    let size: CGFloat
+    @State private var on = false
+
+    var body: some View {
+        Circle()
+            .fill(DS.Color.sky.opacity(0.35))
+            .frame(width: size + 24, height: size + 24)
+            .scaleEffect(on ? 1.32 : 1.0)
+            .opacity(on ? 0 : 0.9)
+            .blur(radius: 4)
+            .onAppear {
+                withAnimation(.easeOut(duration: 1.6).repeatForever(autoreverses: false)) { on = true }
+            }
+            .accessibilityHidden(true)
+    }
+}
+
+/// رمز وظائف الخلايا: خلية (مفرّغة) وفيها صاعقة طاقة — الخلية تشتغل
+private struct FunctionsGlyph: View {
+    var body: some View {
+        ZStack {
+            Ellipse()
+                .stroke(DS.Color.skyLight, lineWidth: 3)
+                .frame(width: 56, height: 38)
+            Image(systemName: "bolt")
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(DS.Color.skyLight)
+        }
+        .accessibilityHidden(true)
     }
 }
 

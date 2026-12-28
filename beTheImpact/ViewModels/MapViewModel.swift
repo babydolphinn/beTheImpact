@@ -43,14 +43,17 @@ final class MapViewModel {
         isLevelPickerOpen.toggle()
     }
 
+    /// تغيير المستوى من الخريطة ينحفظ بعد — يفتح عليه التطبيق المرة الجاية
     func select(_ grade: Grade) {
         guard grade != self.grade else { return }
         self.grade = grade
+        progress.saveLevel(grade, semester)
     }
 
     func select(_ semester: Semester) {
         guard semester != self.semester else { return }
         self.semester = semester
+        progress.saveLevel(grade, semester)
     }
 
     // MARK: Lessons

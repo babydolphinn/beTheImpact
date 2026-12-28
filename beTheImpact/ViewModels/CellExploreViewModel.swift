@@ -65,6 +65,8 @@ final class CellExploreViewModel {
             loaded.liftVacuole()                     // الفجوة كانت مدفونة تحت السيتوبلازم
             model = loaded
             state = .ready
+            lastDiscovery = .now
+            await makeHintRing()
             startGlowLoop()
         } catch {
             state = .failed(error.localizedDescription)
@@ -90,6 +92,7 @@ final class CellExploreViewModel {
     func open(_ part: CellPart) {
         guard state == .ready, selected == nil else { return }
         setAllGlow(0)                                 // نرجّع الألوان الأصلية قبل الإبراز
+        clearHint()
         selected = part
         discovered.insert(part)
         model?.highlight(part)
@@ -109,6 +112,7 @@ final class CellExploreViewModel {
         model?.highlight(nil)
         zoomRange = 4...11
         move(to: Self.home)
+        lastDiscovery = .now                          // نعطيه وقت يدوّر بنفسه قبل التلميح
         refreshGlow()
     }
 
@@ -181,6 +185,8 @@ final class CellExploreViewModel {
                 if self.selected != nil { continue }       // وقت الإبراز ما نلمس الألوان
                 t += 0.08
                 self.breath = Float(0.5 + 0.5 * sin(t * 2.2))   // نفَس هادي (حوالي ٣ ثواني)
+                self.pulse = Float(0.5 + 0.5 * sin(t * 4.5))    // نبض أسرع للجزء اللي نلمّح له
+                self.updateHint()
                 self.refreshGlow()
             }
         }
@@ -189,8 +195,87 @@ final class CellExploreViewModel {
     private func refreshGlow() {
         guard selected == nil else { return }
         for part in parts {
-            let level: Float = discovered.contains(part) ? 0 : 0.22 + 0.22 * breath
+            let level: Float
+            if discovered.contains(part) { level = 0 }
+            else if part == hintPart { level = 0.7 + 0.9 * pulse }      // تلميح: يضوي أقوى
+            else { level = 0.22 + 0.22 * breath }
             model?.entities(of: part).forEach { setGlow(level, on: $0) }
+        }
+    }
+
+    // MARK: Hint — لو تأخر الطالب، جزء واحد يضوي أقوى وتطلع حوله هالة نور (بدون كلمة "اضغط")
+
+    /// كم ثانية بدون اكتشاف جديد قبل ما نلمّح
+    private static let hintDelay: TimeInterval = 7
+    /// نبدأ بالأجزاء الصغيرة اللي صعب يلقاها
+    private static let hintOrder: [CellPart] = [.chromosomes, .vacuole, .mitochondria, .nucleus, .cytoplasm, .plasmaMembrane]
+
+    @ObservationIgnored private var lastDiscovery: Date = .now
+    @ObservationIgnored private var pulse: Float = 0
+    @ObservationIgnored private(set) var hintPart: CellPart?
+    @ObservationIgnored private var hintRing: ModelEntity?
+
+    private func updateHint() {
+        let waited = Date.now.timeIntervalSince(lastDiscovery) > Self.hintDelay
+        let next = waited ? Self.hintOrder.first { !discovered.contains($0) } : nil
+        if next != hintPart {
+            hintPart = next
+            placeRing(on: next)
+        }
+        guard let ring = hintRing, ring.isEnabled else { return }
+        let grow = 1 + 0.14 * pulse
+        ring.scale = SIMD3(ringBaseScale * grow, 1, ringBaseScale * grow)
+        ring.components.set(OpacityComponent(opacity: 0.45 + 0.55 * pulse))
+    }
+
+    private func clearHint() {
+        hintPart = nil
+        hintRing?.isEnabled = false
+    }
+
+    @ObservationIgnored private var ringBaseScale: Float = 1
+
+    /// الهالة على الأجزاء الصغيرة بس — السيتوبلازم والغشاء كبار، يكفيهم الضوء
+    private func placeRing(on part: CellPart?) {
+        guard let ring = hintRing else { return }
+        guard let part, part != .cytoplasm, part != .plasmaMembrane,
+              let box = model?.focusBounds(of: part) else {
+            ring.isEnabled = false
+            return
+        }
+        ringBaseScale = min(max(max(box.extents.x, box.extents.z) * 1.6, 0.7), 2.4)
+        ring.position = [box.center.x, box.max.y + 0.04, box.center.z]
+        ring.isEnabled = true
+    }
+
+    private func makeHintRing() async {
+        guard let model, hintRing == nil,
+              let image = Self.drawHalo().cgImage,
+              let texture = try? await TextureResource(image: image, withName: "HintHalo",
+                                                       options: .init(semantic: .color)) else { return }
+        var material = UnlitMaterial()
+        material.color = .init(tint: .white, texture: .init(texture))
+        material.blending = .transparent(opacity: .init(floatLiteral: 1.0))
+        let ring = ModelEntity(mesh: .generatePlane(width: 1, depth: 1), materials: [material])
+        ring.name = "HintHalo"
+        ring.isEnabled = false
+        model.root.addChild(ring)
+        hintRing = ring
+    }
+
+    /// حلقة نور كهرماني ناعمة (نفس لون التوهج)
+    private static func drawHalo() -> UIImage {
+        let size: CGFloat = 256
+        return UIGraphicsImageRenderer(size: CGSize(width: size, height: size)).image { ctx in
+            let c = ctx.cgContext
+            let center = CGPoint(x: size / 2, y: size / 2)
+            let colors = [UIColor(red: 0.98, green: 0.78, blue: 0.30, alpha: 0).cgColor,
+                          UIColor(red: 0.98, green: 0.72, blue: 0.20, alpha: 0.95).cgColor,
+                          UIColor(red: 0.96, green: 0.62, blue: 0.04, alpha: 0).cgColor] as CFArray
+            if let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0.55, 0.78, 1.0]) {
+                c.drawRadialGradient(gradient, startCenter: center, startRadius: 0,
+                                     endCenter: center, endRadius: size / 2, options: [])
+            }
         }
     }
 

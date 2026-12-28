@@ -18,9 +18,12 @@ extension CellPart {
     /// مقطع لغة الإشارة لوظيفة الجزء (Resources/SignVideos)
     var functionVideoName: String? {
         switch self {
-        case .nucleus:      "nucleus_function_sign"
-        case .mitochondria: "mitochondria_function_sign"
-        default:            nil
+        case .nucleus:        "nucleus_function_sign"
+        case .mitochondria:   "mitochondria_function_sign"
+        case .plasmaMembrane: "plasma_membrane_function_sign"
+        case .cytoplasm:      "cytoplasm_function_sign"
+        case .chromosomes:    "chromosomes_function_sign"
+        case .vacuole:        "vacuole_function_sign"
         }
     }
 
@@ -544,8 +547,10 @@ struct FunctionVideoSheet: View {
                 .accessibilityHidden(true)
 
             SignClipView(resource: video)
-                .frame(height: 190)
+                .frame(height: 170)
                 .id(part)
+
+            FunctionTextCard(part: part)
 
             ChallengeButton(title: "العودة إلى الخلية", action: onBack)
         }
@@ -559,6 +564,39 @@ struct FunctionVideoSheet: View {
                 .stroke(DS.Color.borderSubtle, lineWidth: 1)
                 .ignoresSafeArea(edges: .bottom)
         }
+    }
+}
+
+// MARK: - نص الوظيفة (تحت المقطع)
+
+struct FunctionTextCard: View {
+    let part: CellPart
+
+    var body: some View {
+        HStack(alignment: .top, spacing: DS.Space.md) {
+            Image(systemName: part.functionIcon)
+                .font(.system(size: 20, weight: .medium))
+                .foregroundStyle(DS.Color.textPrimary)
+                .frame(width: 44, height: 44)
+                .background(DS.Color.amberSoft, in: Circle())
+                .overlay(Circle().strokeBorder(DS.Color.amber, lineWidth: 2))
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: DS.Space.xs) {
+                Text("الوظيفة")
+                    .font(DS.Font.caption)
+                    .foregroundStyle(DS.Color.textSecondary)
+                Text(part.function)
+                    .font(DS.Font.readex(.semibold, 16, relativeTo: .body))
+                    .foregroundStyle(DS.Color.textPrimary)
+                    .lineSpacing(4)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(DS.Space.md)
+        .background(DS.Color.bgSecondary, in: RoundedRectangle(cornerRadius: 16))
+        .accessibilityElement(children: .combine)
     }
 }
 

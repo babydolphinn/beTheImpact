@@ -122,11 +122,11 @@ final class CellFunctionsViewModel {
         if selected == nil { router.pop() } else { closePart() }
     }
 
-    /// عرف كل الوظائف ← الدرس ينتهي (بدون نقاط لين يجهز اختبار الدرس)
+    /// عرف كل الوظائف ← اختبار الدرس (التحدي: حل أو تخطَّ — هو اللي يكمّل الدرس ويعطي النقاط)
     func finish(router: AppRouter) {
         guard isComplete else { return }
-        progress.complete(lesson)
-        router.popToMap()
+        demo.stop()
+        router.push(.lessonQuiz(lesson))
     }
 
     // MARK: Gestures

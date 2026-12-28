@@ -14,7 +14,8 @@ enum Route: Hashable {
     case world(Lesson)                   // 04a عالم الخلايا (3D)
     case lesson(Lesson)                  // 05a وظائف الخلايا
     case lessonQuiz(Lesson)              // 07a التحدي: حل أو تخطَّ
-    case buildCell(Lesson)               // 07c ابنِ الخلية
+    case buildCell(Lesson)               // 07c ابنِ الخلية (تحدي الدرس ١)
+    case functionsQuiz(Lesson)           // تحدي الدرس ٢: وظائف الخلايا
     case challengeResult(Lesson, ChallengeOutcome)   // 07b تخطّيت / 07d نجحت
     case cellLocation                    // 04b موقع الخلية
     case cellExplore(Lesson)             // 05 استكشاف الخلية (3D)
@@ -66,9 +67,21 @@ final class AppRouter {
 struct RootView: View {
     @State private var router = AppRouter()
 
+    /// طالب رجع للتطبيق ← الخريطة على طول. طالب جديد ← اختيار المرحلة والفصل.
+    /// (ينقرى مرة وحدة وقت الفتح من SwiftData)
+    @State private var savedLevel = LessonProgress.shared.savedLevel.map { SavedLevel(grade: $0.grade, semester: $0.semester) }
+
+    private struct SavedLevel { let grade: Grade; let semester: Semester }
+
     var body: some View {
         NavigationStack(path: $router.path) {
-            GradeSelectionView()
+            Group {
+                if let savedLevel {
+                    MapView(grade: savedLevel.grade, semester: savedLevel.semester)
+                } else {
+                    GradeSelectionView()
+                }
+            }
                 .hideNavigationBar()
                 .navigationDestination(for: Route.self) { route in
                     destination(for: route)
@@ -94,6 +107,8 @@ struct RootView: View {
             LessonQuizView(lesson: lesson)
         case .buildCell(let lesson):
             BuildCellView(lesson: lesson)
+        case .functionsQuiz(let lesson):
+            FunctionsQuizView(lesson: lesson)
         case .challengeResult(let lesson, let outcome):
             ChallengeResultView(lesson: lesson, outcome: outcome)
         case .cellLocation:
