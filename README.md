@@ -45,7 +45,7 @@ Cell Exploration → Learning About Cell Functions → Interactive Challenge →
 | AVFoundation / AVKit | Video playback and sign language content |
 | Blender | Modifying and exporting 3D models |
 
-## 🚀 Getting Started
+##  Getting Started
 
 ### Requirements
 
@@ -109,7 +109,7 @@ The application includes:
 - Trees, rocks, plants, ground textures, and sky assets from [Poly Haven](https://polyhaven.com/), licensed under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
 - **Readex Pro** font, licensed under the [SIL Open Font License](https://openfontlicense.org/).
 
-## 🔮 Future Development
+##  Future Development
 
 The prototype provides a starting point for expanding inclusive science education through:
 
