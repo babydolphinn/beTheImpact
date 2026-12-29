@@ -12,6 +12,23 @@ The current prototype focuses on **Biology**, specifically the topic of **Cells*
 
 At this stage, the educational content is limited to two lessons about cells. The prototype serves as a foundation for future development and expansion.
 
+---
+## 📱 App Preview
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/05da1b87-1b16-4054-92c7-54904019c799"
+       width="180"
+       alt="beTheImpact App Icon" />
+</p>
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/edd3a086-ec32-442b-beaa-c557ecbd4294"
+       width="100%"
+       alt="beTheImpact App Screenshots" />
+</p>
+
+---
+
 ## Features
 
 - **Interactive Lesson Map:** A learning path where students unlock the next lesson after completing the previous one.
@@ -127,6 +144,9 @@ The prototype provides a starting point for expanding inclusive science educatio
 
 <p align="center">
   <strong>Developed by Apple Developer Academy Trainees</strong>
-  <br>
-  <img src="https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg" width="35" alt="Apple Logo">
+  <br><br>
+  <img src="https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg"
+       width="35"
+       alt="Apple Logo"
+       style="filter: invert(1);">
 </p>
