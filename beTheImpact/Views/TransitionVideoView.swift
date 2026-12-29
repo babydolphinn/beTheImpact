@@ -18,6 +18,7 @@ struct TransitionVideoView: View {
 
             if let player {
                 VideoPlayer(player: player)
+                    .accessibilityIgnoresInvertColors()   // "عكس ذكي": الصور والفيديو والـ 3D ما تنعكس
                     .allowsHitTesting(false)        // بدون أزرار تحكم
                     .ignoresSafeArea()
                     .accessibilityLabel("انتقال من البقرة إلى الخلية: الشعر، الجلد، العضل")

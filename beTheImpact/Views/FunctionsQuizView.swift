@@ -176,7 +176,7 @@ private struct OptionCard: View {
                     .minimumScaleFactor(0.8)
             }
             .frame(maxWidth: .infinity)
-            .frame(height: 132)
+            .frame(minHeight: 132)
             .background(background, in: RoundedRectangle(cornerRadius: 18))
             .overlay {
                 RoundedRectangle(cornerRadius: 18).strokeBorder(border, lineWidth: status == .idle ? 1.5 : 2.5)

@@ -613,7 +613,7 @@ struct SignClipView: View {
         Group {
             if let url = Bundle.main.url(forResource: resource, withExtension: "mp4") {
                 ZStack {
-                    if let player { ClipLayerView(player: player) }
+                    if let player { ClipLayerView(player: player).accessibilityIgnoresInvertColors() }
                     if finished {
                         Color.black.opacity(0.25)
                         Image(systemName: "arrow.counterclockwise")

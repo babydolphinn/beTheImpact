@@ -7,6 +7,7 @@ import SwiftUI
 
 struct RestartButton: View {
     let action: () -> Void
+    @Environment(\.accessibilityShowButtonShapes) private var showButtonShapes
 
     var body: some View {
         Button(action: action) {
@@ -15,6 +16,8 @@ struct RestartButton: View {
                 .foregroundStyle(DS.Color.textSecondary)
                 .padding(.horizontal, DS.Space.md)
                 .frame(minHeight: 32)
+                // "أشكال الأزرار" (Button Shapes): نبيّن إنه زر بإطار
+                .overlay { if showButtonShapes { Capsule().strokeBorder(DS.Color.textSecondary, lineWidth: 1.5) } }
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)

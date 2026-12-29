@@ -50,6 +50,7 @@ struct LessonEnvironmentView: View {
             Image("lesson_environment")
                 .resizable()
                 .scaledToFit()
+                .accessibilityIgnoresInvertColors()   // "عكس ذكي": الصور والفيديو والـ 3D ما تنعكس
                 .accessibilityHidden(true)
 
             // البقرة: دائرة شفافة فوق الدائرة البرتقالية في التصميم (المركز 287,440 — القطر 200)

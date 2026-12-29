@@ -22,6 +22,7 @@ struct CellWorldView: View {
             VStack(spacing: 0) {
                 ZStack(alignment: .bottom) {
                     scene
+                        .accessibilityIgnoresInvertColors()   // "عكس ذكي": الصور والفيديو والـ 3D ما تنعكس
                     if viewModel.state == .ready && !viewModel.hasExplored {
                         CellWorldSwipeHint()
                             .padding(.bottom, DS.Space.lg)
@@ -68,6 +69,7 @@ struct CellWorldView: View {
                         .scaledToFill()
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .clipped()
+                        .accessibilityIgnoresInvertColors()   // "عكس ذكي": الصور والفيديو والـ 3D ما تنعكس
                 }
                 ProgressView("نجهّز عالم الخلايا…")
                     .font(DS.Font.caption)
@@ -141,7 +143,7 @@ struct CellWorldView: View {
                 .font(DS.Font.label)
                 .foregroundStyle(DS.Color.textPrimary)
                 .padding(.horizontal, DS.Space.xl)
-                .frame(height: 36)
+                .frame(minHeight: 36)
                 .background(DS.Color.bgPrimary, in: Capsule())
                 .accessibilityAddTraits(.isHeader)
 
@@ -166,7 +168,7 @@ private struct CellWorldSwipeHint: View {
         .font(.system(size: 14, weight: .semibold))
         .foregroundStyle(DS.Color.textPrimary)
         .padding(.horizontal, DS.Space.md)
-        .frame(height: 32)
+        .frame(minHeight: 32)
         .background(DS.Color.bgPrimary, in: Capsule())
         .environment(\.layoutDirection, .leftToRight)
         .onAppear {
@@ -241,7 +243,7 @@ private struct DiscoverCard: View {
                 .foregroundStyle(DS.Color.textPrimary)
         }
         .frame(maxWidth: .infinity)
-        .frame(height: 92)
+        .frame(minHeight: 92)
         .background(isFound ? DS.Color.amberSoft : DS.Color.bgPrimary,
                     in: RoundedRectangle(cornerRadius: 16))
         .overlay {

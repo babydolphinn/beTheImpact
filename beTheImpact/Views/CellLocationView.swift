@@ -85,7 +85,7 @@ struct CellLocationView: View {
                 .font(DS.Font.label)
                 .foregroundStyle(DS.Color.textPrimary)
                 .padding(.horizontal, DS.Space.xl)
-                .frame(height: 38)
+                .frame(minHeight: 38)
                 .background(DS.Color.bgPrimary, in: Capsule())
             Spacer()
         }

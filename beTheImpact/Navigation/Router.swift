@@ -71,6 +71,7 @@ final class AppRouter {
 
 struct RootView: View {
     @State private var router = AppRouter()
+    @Environment(\.legibilityWeight) private var legibilityWeight
 
     /// طالب رجع للتطبيق ← الخريطة على طول. طالب جديد ← اختيار المرحلة والفصل.
     /// (ينقرى مرة وحدة وقت الفتح من SwiftData)
@@ -95,6 +96,10 @@ struct RootView: View {
         }
         .environment(router)
         .environment(\.layoutDirection, .rightToLeft)
+        // "نص أكبر" (Larger Text): كل النصوص تكبر، بحد أعلى يحفظ التصميم من التكسّر
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+        // "نص عريض": نعيد رسم الشاشات لما يتغيّر والتطبيق مفتوح
+        .id(legibilityWeight == .bold)
     }
 
     @ViewBuilder

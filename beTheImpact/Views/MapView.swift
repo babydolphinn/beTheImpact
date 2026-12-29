@@ -6,6 +6,7 @@
 import SwiftUI
 
 struct MapView: View {
+    @ScaledMetric(relativeTo: .body) private var headerTop: CGFloat = 76
     @Environment(AppRouter.self) private var router
     @State private var viewModel: MapViewModel
 
@@ -60,12 +61,16 @@ struct MapView: View {
                 HStack(spacing: DS.Space.sm) {
                     Text(viewModel.levelTitle)
                         .font(DS.Font.label)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
+                        .multilineTextAlignment(.leading)
                     Image(systemName: viewModel.isLevelPickerOpen ? "chevron.up" : "chevron.down")
                         .font(.system(size: 12, weight: .bold))
                 }
                 .foregroundStyle(DS.Color.textPrimary)
                 .padding(.horizontal, DS.Space.lg)
-                .frame(height: 44)
+                .padding(.vertical, 6)
+                .frame(minHeight: 44)
                 .background(DS.Color.bgPrimary, in: Capsule())
                 .overlay(Capsule().stroke(DS.Color.actionPrimary, lineWidth: 2))
             }
@@ -82,7 +87,8 @@ struct MapView: View {
             }
             .foregroundStyle(DS.Color.textPrimary)
             .padding(.horizontal, DS.Space.lg)
-            .frame(height: 36)
+            .frame(minHeight: 36)
+            .fixedSize()
             .background(DS.Color.amberSoft, in: Capsule())
             .overlay(Capsule().stroke(DS.Color.amber, lineWidth: 1.5))
             .accessibilityElement(children: .combine)
@@ -105,7 +111,8 @@ struct MapView: View {
                 .foregroundStyle(DS.Color.textSecondary)
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, 76)                // تحت الشريط العلوي
+        .padding(.top, headerTop)         // تحت الشريط العلوي — تكبر مع حجم الخط عشان ما يغطيها زر المستوى
+        .padding(.bottom, DS.Space.lg)    // مسافة عن شارة "أنت هنا"
     }
 
     // MARK: 03b — قائمة تغيير المستوى
@@ -222,14 +229,17 @@ private struct PathDots: View {
     let from: CGPoint
     let to: CGPoint
     var isDone = false          // خلّص الدرس اللي قبلها ← النقاط تتلوّن
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var withoutColor
 
     var body: some View {
         let midY = (from.y + to.y) / 2 + 6
         let goingLeft = to.x < from.x
         ForEach(0..<3, id: \.self) { i in
             let x = goingLeft ? 240 - CGFloat(i) * 40 : 160 + CGFloat(i) * 40
+            // "التمييز بدون ألوان": المكتمل نقاط ممتلئة، والباقي حلقات فاضية
             Circle()
-                .fill(isDone ? DS.Color.amber : DS.Color.skyLight)
+                .fill(isDone ? DS.Color.amber : (withoutColor ? .clear : DS.Color.skyLight))
+                .overlay { if withoutColor && !isDone { Circle().strokeBorder(DS.Color.textSecondary, lineWidth: 1.5) } }
                 .frame(width: 10, height: 10)
                 .position(x: x, y: midY + CGFloat(2 - i) * 6)
         }
@@ -276,10 +286,13 @@ private struct LessonNode: View {
                         Text(badge)
                             .font(DS.Font.label)
                             .foregroundStyle(DS.Color.textPrimary)
+                            .lineLimit(1)
+                            .fixedSize()                              // ما تنقص "أنت هنا" مع الخط الكبير
                             .padding(.horizontal, DS.Space.md)
-                            .frame(height: 30)
-                            .background(DS.Color.amber, in: Capsule())
-                            .offset(y: -22)
+                            .frame(minHeight: 30)
+                            .background(DS.Color.badge, in: Capsule())
+                            .overlay(Capsule().stroke(DS.Color.textPrimary.opacity(0.6), lineWidth: 1))
+                            .alignmentGuide(.top) { $0[.bottom] - 8 }  // تطلع فوق الدائرة مهما كبر الخط
                     }
                 }
 
@@ -298,6 +311,7 @@ private struct LessonNode: View {
 private struct GlowPulse: View {
     let size: CGFloat
     @State private var on = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Circle()
@@ -307,6 +321,7 @@ private struct GlowPulse: View {
             .opacity(on ? 0 : 0.9)
             .blur(radius: 4)
             .onAppear {
+                guard !reduceMotion else { return }     // "تقليل الحركة": التوهج ثابت بدون نبض
                 withAnimation(.easeOut(duration: 1.6).repeatForever(autoreverses: false)) { on = true }
             }
             .accessibilityHidden(true)

@@ -97,7 +97,7 @@ struct OptionRow: View {
                 .font(DS.Font.headline)
                 .foregroundStyle(DS.Color.textPrimary)
                 .frame(maxWidth: .infinity)               // النص في النص
-                .frame(height: 56)
+                .frame(minHeight: 56)
                 .background(isSelected ? DS.Color.skySoft : DS.Color.bgPrimary, in: Capsule())
                 .overlay(
                     Capsule().stroke(isSelected ? DS.Color.actionPrimary : DS.Color.borderSubtle,
@@ -123,7 +123,7 @@ struct PrimaryButton: View {
                 .font(DS.Font.button)
                 .foregroundStyle(DS.Color.bgPrimary)
                 .frame(maxWidth: .infinity)
-                .frame(height: 48)
+                .frame(minHeight: 48)
         }
         .buttonStyle(PressableCapsuleStyle())
     }
@@ -150,7 +150,7 @@ struct BottomActionArea<Content: View>: View {
     var body: some View {
         VStack(spacing: DS.Space.md) {
             button()
-                .frame(height: 48)
+                .frame(minHeight: 48)
             if let pageCount {
                 PageDots(count: pageCount, current: pageIndex)
             } else {
@@ -208,7 +208,7 @@ struct SwipeHint: View {
         .font(.system(size: 13, weight: .bold))
         .foregroundStyle(DS.Color.textPrimary)
         .padding(.horizontal, DS.Space.lg)
-        .frame(height: 40)
+        .frame(minHeight: 40)
         .background(DS.Color.bgPrimary, in: Capsule())
         .shadow(color: .black.opacity(0.1), radius: 4, y: 2)
         .environment(\.layoutDirection, .leftToRight)

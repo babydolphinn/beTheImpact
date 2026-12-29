@@ -95,6 +95,7 @@ struct CellExploreView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .clipped()
+        .accessibilityIgnoresInvertColors()   // "عكس ذكي": الصور والفيديو والـ 3D ما تنعكس
     }
 }
 
@@ -302,6 +303,7 @@ private struct PartSignVideo: View {
             ZStack {
                 if let player {
                     PlayerLayerView(player: player)
+                        .accessibilityIgnoresInvertColors()   // "عكس ذكي": الصور والفيديو والـ 3D ما تنعكس
                 }
                 if finished {
                     Color.black.opacity(0.25)
@@ -404,7 +406,7 @@ private struct SignVideoPlaceholder: View {
                 .font(DS.Font.caption)
                 .foregroundStyle(DS.Color.textPrimary)
                 .padding(.horizontal, DS.Space.md)
-                .frame(height: 26)
+                .frame(minHeight: 26)
                 .background(DS.Color.bgPrimary, in: Capsule())
                 .overlay(Capsule().stroke(DS.Color.borderSubtle))
                 .padding(DS.Space.md)

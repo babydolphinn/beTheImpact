@@ -118,6 +118,7 @@ struct BuildCellView: View {
             }
         }
         .background(DS.Color.stage)
+        .accessibilityIgnoresInvertColors()   // "عكس ذكي": الصور والفيديو والـ 3D ما تنعكس
         .padding(.bottom, 30)
         .overlay(alignment: .bottom) {
             if viewModel.isRetryVisible {
