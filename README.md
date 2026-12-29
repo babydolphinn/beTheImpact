@@ -4,7 +4,7 @@
 
 beTheImpact is an iOS educational application designed to make science more accessible to deaf students through interactive 3D experiences, visual explanations, and sign language videos.
 
-## 📌 Project Overview
+##  Project Overview
 
 **beTheImpact is currently an initial prototype (demo version)** developed to demonstrate and test an inclusive learning experience.
 
@@ -12,7 +12,7 @@ The current prototype focuses on **Biology**, specifically the topic of **Cells*
 
 At this stage, the educational content is limited to two lessons about cells. The prototype serves as a foundation for future development and expansion.
 
-## ✨ Features
+## Features
 
 - **Interactive Lesson Map:** A learning path where students unlock the next lesson after completing the previous one.
 - **3D Learning Environment:** An interactive meadow with cows, allowing students to transition from the real world into the microscopic world of cells.
