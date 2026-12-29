@@ -1,4 +1,4 @@
-# BeTheImpact (نواة)🔬
+# BeTheImpact (نواة) 🧬🔬
 
 **Making Science More Accessible Through Visual and Interactive Learning.**
 
