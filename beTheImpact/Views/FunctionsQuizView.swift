@@ -52,27 +52,30 @@ struct FunctionsQuizView: View {
         .sensoryFeedback(.success, trigger: viewModel.correctCount)
     }
 
+    // النقاط — في طرف الشريط المقابل للعنوان
+    private var pointsPill: some View {
+        HStack(spacing: DS.Space.xs) {
+            Text(verbatim: "+\(viewModel.points)")
+                .contentTransition(.numericText())
+            Image(systemName: "star.fill").font(.system(size: 12))
+        }
+        .font(DS.Font.readex(.semibold, 14, relativeTo: .caption))
+        .foregroundStyle(DS.Color.textPrimary)
+        .fixedSize()
+        .padding(.horizontal, DS.Space.md)
+        .frame(minHeight: 30)
+        .background(DS.Color.amberSoft, in: Capsule())
+        .overlay(Capsule().strokeBorder(DS.Color.amber, lineWidth: 1.5))
+        .animation(.snappy, value: viewModel.points)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("نقاطك \(viewModel.points)")
+    }
+
     // MARK: Header — رجوع + العنوان + النقاط، وتحتها الطاقة والتقدّم
 
     private var header: some View {
         VStack(spacing: DS.Space.md) {
-            TopBar(title: "وظائف الخلايا") { router.pop() }
-                .overlay(alignment: .bottomLeading) {
-                    HStack(spacing: DS.Space.xs) {
-                        Text(verbatim: "+\(viewModel.points)")
-                            .contentTransition(.numericText())
-                        Image(systemName: "star.fill").font(.system(size: 12))
-                    }
-                    .font(DS.Font.readex(.semibold, 14, relativeTo: .caption))
-                    .foregroundStyle(DS.Color.textPrimary)
-                    .frame(minWidth: 82, minHeight: 30)
-                    .background(DS.Color.amberSoft, in: Capsule())
-                    .overlay(Capsule().strokeBorder(DS.Color.amber, lineWidth: 1.5))
-                    .padding(.bottom, 7)
-                    .animation(.snappy, value: viewModel.points)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("نقاطك \(viewModel.points)")
-                }
+            TopBar(title: "وظائف الخلايا", onBack: { router.pop() }, accessory: AnyView(pointsPill))
 
             HStack(spacing: DS.Space.xs) {
                 ForEach(viewModel.questions.indices, id: \.self) { i in

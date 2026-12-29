@@ -10,6 +10,7 @@ import SwiftUI
 struct TopBar: View {
     var title: String? = nil              // بدون عنوان = زر الرجوع بس
     var onBack: (() -> Void)? = nil       // بدون رجوع = مساحة فاضية بنفس الارتفاع
+    var accessory: AnyView? = nil         // شي اختياري في الطرف الثاني (مثل النقاط)
 
     var body: some View {
         HStack(spacing: DS.Space.md) {
@@ -33,9 +34,13 @@ struct TopBar: View {
                 Text(title)
                     .font(DS.Font.title3)
                     .foregroundStyle(DS.Color.textPrimary)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
             }
 
-            Spacer()
+            Spacer(minLength: DS.Space.sm)
+
+            if let accessory { accessory }
         }
         .padding(.top, DS.Space.sm)
     }
