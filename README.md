@@ -21,12 +21,6 @@ At this stage, the educational content is limited to two lessons about cells. Th
        alt="beTheImpact App Icon" />
 </p>
 
-<p align="center">
-  <img src="https://github.com/user-attachments/assets/edd3a086-ec32-442b-beaa-c557ecbd4294"
-       width="100%"
-       alt="beTheImpact App Screenshots" />
-</p>
-
 ---
 
 ## Features
