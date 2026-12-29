@@ -121,10 +121,12 @@ The prototype provides a starting point for expanding inclusive science educatio
 ---
 ---
 
+**beTheImpact** — Making science accessible, one discovery at a time. 🔬
+
+---
+
 <p align="center">
   <strong>Developed by Apple Developer Academy Trainees</strong>
   <br>
   <img src="https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg" width="35" alt="Apple Logo">
 </p>
-
-**beTheImpact** — Making science accessible, one discovery at a time. 🔬
