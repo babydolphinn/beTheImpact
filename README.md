@@ -1,4 +1,4 @@
-# beTheImpact 🔬
+# BeTheImpact 🔬
 
 **Making Science More Accessible Through Visual and Interactive Learning.**
 
