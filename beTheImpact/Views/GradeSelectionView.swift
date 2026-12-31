@@ -33,7 +33,7 @@ struct GradeSelectionView: View {
 
             Spacer(minLength: DS.Space.xl)
 
-            BottomActionArea(pageCount: viewModel.pageCount, pageIndex: viewModel.pageIndex) {
+            BottomActionArea {
                 PrimaryButton(title: viewModel.nextButtonTitle) {
                     viewModel.next(router: router)
                 }

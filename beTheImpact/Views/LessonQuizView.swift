@@ -20,13 +20,14 @@ struct LessonQuizView: View {
                 // الجملة كاملة بلغة الإشارة، وتحتها نفس الجملة مكتوبة
                 SignClipView(resource: viewModel.signVideo)
                     .frame(width: 306)
-                    .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(DS.Color.skyLight, lineWidth: 2))
+                    .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(DS.Color.borderSubtle, lineWidth: 1.5))
                     .accessibilityLabel(viewModel.challengeTitle)
                     .accessibilityAddTraits(.isHeader)
 
                 Text(viewModel.challengeTitle)
                     .font(DS.Font.readex(.bold, 24, relativeTo: .title2))
-                    .foregroundStyle(DS.Color.sky)
+                    .foregroundStyle(DS.Color.textPrimary)
+                    .multilineTextAlignment(.center)
                     .padding(.top, DS.Space.xl)
             }
             .padding(.vertical, DS.Space.lg)
@@ -36,7 +37,7 @@ struct LessonQuizView: View {
         .scrollIndicators(.hidden)
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom, spacing: 0) { actions }
-        .background(DS.Color.actionPrimary.ignoresSafeArea())
+        .background(DS.Color.bgSecondary.ignoresSafeArea())
         .environment(\.layoutDirection, .rightToLeft)
         .onAppear { LessonProgress.shared.setLastScreen(.quiz, of: viewModel.lesson) }
     }
@@ -47,11 +48,11 @@ struct LessonQuizView: View {
             ChallengeButton(title: "تخطَّ", kind: .outline) { viewModel.skip(router: router) }
             Text("التخطي يفتح الدرس التالي بدون نقاط")
                 .font(DS.Font.readex(.medium, 11, relativeTo: .caption2))
-                .foregroundStyle(DS.Color.skyLight)
+                .foregroundStyle(DS.Color.textSecondary)
         }
         .padding(.horizontal, DS.Space.lg)
         .padding(.top, DS.Space.sm)
-        .background(DS.Color.actionPrimary)
+        .background(DS.Color.bgSecondary)
     }
 }
 

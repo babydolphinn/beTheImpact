@@ -73,21 +73,22 @@ struct RootView: View {
     @State private var router = AppRouter()
     @Environment(\.legibilityWeight) private var legibilityWeight
 
-    /// طالب رجع للتطبيق ← الخريطة على طول. طالب جديد ← اختيار المرحلة والفصل.
-    /// (ينقرى مرة وحدة وقت الفتح من SwiftData)
-    @State private var savedLevel = LessonProgress.shared.savedLevel.map { SavedLevel(grade: $0.grade, semester: $0.semester) }
+    /// طالب رجع للتطبيق ← الخريطة على آخر مستوى اختاره.
+    /// طالب جديد ← الخريطة على طول على أولى متوسط · الفصل الثاني (المحتوى الجاهز الوحيد حاليًا)،
+    /// ويقدر يغيّر المستوى من الزر اللي فوق في الخريطة.
+    @State private var savedLevel: SavedLevel = {
+        if let saved = LessonProgress.shared.savedLevel {
+            return SavedLevel(grade: saved.grade, semester: saved.semester)
+        }
+        LessonProgress.shared.saveLevel(.first, .second)
+        return SavedLevel(grade: .first, semester: .second)
+    }()
 
     private struct SavedLevel { let grade: Grade; let semester: Semester }
 
     var body: some View {
         NavigationStack(path: $router.path) {
-            Group {
-                if let savedLevel {
-                    MapView(grade: savedLevel.grade, semester: savedLevel.semester)
-                } else {
-                    GradeSelectionView()
-                }
-            }
+            MapView(grade: savedLevel.grade, semester: savedLevel.semester)
                 .hideNavigationBar()
                 .navigationDestination(for: Route.self) { route in
                     destination(for: route)

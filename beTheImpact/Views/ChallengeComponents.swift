@@ -18,7 +18,7 @@ struct ChallengeButton: View {
         Button(action: action) {
             Text(title)
                 .font(DS.Font.headline)
-                .foregroundStyle(kind == .amber ? DS.Color.textPrimary : .white)
+                .foregroundStyle(kind == .navy ? .white : DS.Color.textPrimary)
                 .frame(maxWidth: .infinity)
                 .frame(minHeight: 52)
         }
@@ -31,16 +31,24 @@ private struct ChallengeButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .background(kind == .amber ? DS.Color.amber : DS.Color.actionPrimary, in: Capsule())
+            .background(fill, in: Capsule())
             .overlay {
-                if kind == .outline {
-                    Capsule().strokeBorder(DS.Color.skyLight, lineWidth: 2.5)
+                if kind == .outline {      // فاتح: أبيض بإطار كحلي
+                    Capsule().strokeBorder(DS.Color.actionPrimary, lineWidth: 2)
                 }
             }
             .shadow(color: DS.Color.actionPrimary.opacity(0.12), radius: 12, y: 8)
             .opacity(configuration.isPressed ? 0.85 : 1)
             .scaleEffect(configuration.isPressed ? 0.98 : 1)
             .animation(.snappy(duration: 0.15), value: configuration.isPressed)
+    }
+
+    private var fill: Color {
+        switch kind {
+        case .amber:   DS.Color.amber
+        case .navy:    DS.Color.actionPrimary
+        case .outline: DS.Color.bgPrimary
+        }
     }
 }
 

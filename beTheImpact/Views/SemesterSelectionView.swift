@@ -33,7 +33,7 @@ struct SemesterSelectionView: View {
 
             Spacer(minLength: DS.Space.xl)
 
-            BottomActionArea(pageCount: viewModel.pageCount, pageIndex: viewModel.pageIndex) {
+            BottomActionArea {
                 PrimaryButton(title: viewModel.startButtonTitle) {
                     viewModel.start(router: router)
                 }
