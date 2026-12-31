@@ -26,13 +26,11 @@ final class BuildCellViewModel {
     // MARK: Score
 
     /// شريط الطاقة: ممتلئ في البداية، وكل خطأ ينقص الثلث (نجمة وحدة)
-    var energy: Double {
-        Double(max(Self.maxStars - mistakes, 0)) / Double(Self.maxStars)
-    }
+    var energy: Double { LessonProgress.energy(forMistakes: mistakes) }
 
     /// النجوم في 07d: بدون أخطاء ٣، خطأ واحد ٢، خطأين أو أكثر ١
     /// (اللي يكمّل التحدي ياخذ نجمة على الأقل — صفر نجوم للتخطّي بس)
-    var stars: Int { max(Self.maxStars - mistakes, 1) }
+    var stars: Int { LessonProgress.stars(forMistakes: mistakes) }
 
     /// النقاط اللي بياخذها لو كمّل الحين: ٣٠، وتنقص ١٠ مع كل نجمة تروح
     var points: Int { stars * LessonProgress.pointsPerStar }

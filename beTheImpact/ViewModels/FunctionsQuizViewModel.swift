@@ -44,9 +44,9 @@ final class FunctionsQuizViewModel {
     var isFinished: Bool { solved && isLast }
 
     /// نفس نظام "ابنِ الخلية": بدون أخطاء ٣ نجوم، خطأ واحد ٢، خطأين أو أكثر ١
-    var stars: Int { max(Self.maxStars - mistakes, 1) }
+    var stars: Int { LessonProgress.stars(forMistakes: mistakes) }
     var points: Int { stars * LessonProgress.pointsPerStar }
-    var energy: Double { Double(max(Self.maxStars - mistakes, 0)) / Double(Self.maxStars) }
+    var energy: Double { LessonProgress.energy(forMistakes: mistakes) }
 
     // MARK: Actions
 

@@ -19,6 +19,21 @@ final class LessonProgress {
     /// كل نجمة = ١٠ نقاط
     static let pointsPerStar = 10
 
+    /// تقييم النجوم في التحديات — مريح وعادل:
+    /// ٠–١ خطأ ← ٣ نجوم، ٢–٣ أخطاء ← نجمتين، ٤ وأكثر ← نجمة (ما فيه صفر)
+    static func stars(forMistakes mistakes: Int) -> Int {
+        switch mistakes {
+        case ...1: 3
+        case 2...3: 2
+        default: 1
+        }
+    }
+
+    /// شريط الطاقة ينزل بهدوء مع كل خطأ (يخلص بعد ٦ أخطاء)
+    static func energy(forMistakes mistakes: Int) -> Double {
+        Double(max(6 - mistakes, 0)) / 6
+    }
+
     @ObservationIgnored private let context: ModelContext
 
     /// نسخة في الذاكرة من اللي في القاعدة (عشان الخريطة تتحدّث فورًا)
