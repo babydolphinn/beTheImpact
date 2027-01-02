@@ -148,6 +148,8 @@ The application includes:
 - **Realistic Holstein Cow - Game Ready Asset** by Hdjusj on Sketchfab, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Trees, rocks, plants, ground textures, and sky assets from [Poly Haven](https://polyhaven.com/), licensed under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
 - **Readex Pro** font, licensed under the [SIL Open Font License](https://openfontlicense.org/).
+- - Cell model: [Animal cell - Downloadable](https://sketchfab.com/3d-models/animal-cell-downloadable-ddc40bb0900544959f02d3ff83c32615) by Lauri Purhonen on Sketchfab, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Modified to match the school textbook (colors and parts).
+- Textbook: [Grade 7 Science (Part 2)](https://schools.madrasati.sa/books/CB5B0DC90552D63CAB28951101CAB19D), Chapter 9, pp. 82–84, via Madrasati.
 
 ##  Future Development
 
