@@ -48,7 +48,6 @@ At this stage, the educational content is limited to two lessons about cells. Th
   </table>
 </p>
 
----
 ## Features
 
 - **Interactive Lesson Map:** A learning path where students unlock the next lesson after completing the previous one.
