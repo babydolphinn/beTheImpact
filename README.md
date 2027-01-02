@@ -159,7 +159,6 @@ The prototype provides a starting point for expanding inclusive science educatio
 - Further improvements to accessibility and student engagement.
 
 ---
----
 
 **beTheImpact** — Making science accessible, one discovery at a time. 🔬
 
