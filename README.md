@@ -16,7 +16,7 @@ At this stage, the educational content is limited to two lessons about cells. Th
 
 ## Background
 
-beTheImpact was built as part of a challenge at the **Apple Developer Academy**. The prototype has been released through **TestFlight** for testing.
+beTheImpact was built as part of a challenge at the **Apple Developer Academy@Tuwaiq **. The prototype has been released through **TestFlight** for testing.
 ---
 
 ## 📱 App Preview
