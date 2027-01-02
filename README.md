@@ -8,10 +8,15 @@ beTheImpact is an iOS educational application designed to make science more acce
 
 **beTheImpact is currently an initial prototype (demo version)** developed to demonstrate and test an inclusive learning experience.
 
-The current prototype focuses on **Biology**, specifically the topic of **Cells**, based on the Grade 7 (First Intermediate) Science curriculum, First Semester.
+The current prototype focuses on **Biology**, specifically the topic of **Cells**, based on the Grade 7 (First Intermediate) Science curriculum, Second Semester.
 
 At this stage, the educational content is limited to two lessons about cells. The prototype serves as a foundation for future development and expansion.
 
+---
+
+## Background
+
+beTheImpact was built as part of a challenge at the **Apple Developer Academy**. The prototype has been released through **TestFlight** for testing.
 ---
 
 ## 📱 App Preview
