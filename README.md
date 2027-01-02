@@ -59,6 +59,8 @@ At this stage, the educational content is limited to two lessons about cells. Th
 - **Progress Tracking:** Saves learning progress and points locally on the device.
 - **Accessibility Support:** Includes VoiceOver, Dynamic Type, and Reduce Motion support.
 
+---
+
 ## 🎓 Learning Experience
 
 The prototype currently includes two lessons:
@@ -70,6 +72,8 @@ Meadow → Transition Animation → 3D Cell Exploration → Challenge → Build 
 ### Lesson 2: Cell Functions
 
 Cell Exploration → Learning About Cell Functions → Interactive Challenge → Identify the Correct Cell Component → Results
+
+---
 
 ## 🛠️ Technologies & Tools
 
