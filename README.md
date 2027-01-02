@@ -17,19 +17,35 @@ At this stage, the educational content is limited to two lessons about cells. Th
 ## 📱 App Preview
 
 <p align="center">
-  <img
-    src="https://github.com/user-attachments/assets/05da1b87-1b16-4054-92c7-54904019c799"
-    width="110"
-    alt="beTheImpact App Icon"
-  />
-  &nbsp;&nbsp;
-  <img src="https://github.com/user-attachments/assets/f273b62b-c60f-4b6b-ab33-02db027f673f" width="145" alt="App Screenshot 1" />
-  &nbsp;
-  <img src="https://github.com/user-attachments/assets/31c3b963-a67c-4176-9470-96c445d50ccf" width="145" alt="App Screenshot 2" />
-  &nbsp;
-  <img src="https://github.com/user-attachments/assets/7ea41320-d4ce-45b2-99b5-769ea390fb2f" width="145" alt="App Screenshot 3" />
-  &nbsp;
-  <img src="https://github.com/user-attachments/assets/d9275799-61bf-4d5e-b4d1-33b5190540f6" width="145" alt="App Screenshot 4" />
+  <table>
+    <tr>
+      <td align="center">
+        <img src="https://github.com/user-attachments/assets/05da1b87-1b16-4054-92c7-54904019c799" width="100" alt="beTheImpact App Icon" />
+        <br />
+        <sub>App Icon</sub>
+      </td>
+      <td align="center">
+        <img src="https://github.com/user-attachments/assets/f273b62b-c60f-4b6b-ab33-02db027f673f" width="145" alt="App Screenshot 1" />
+        <br />
+        <sub>Interactive Lesson Journey Map</sub>
+      </td>
+      <td align="center">
+        <img src="https://github.com/user-attachments/assets/31c3b963-a67c-4176-9470-96c445d50ccf" width="145" alt="App Screenshot 2" />
+        <br />
+        <sub>Sign Language Explanation</sub>
+      </td>
+      <td align="center">
+        <img src="https://github.com/user-attachments/assets/7ea41320-d4ce-45b2-99b5-769ea390fb2f" width="145" alt="App Screenshot 3" />
+        <br />
+        <sub>Interactive Environment</sub>
+      </td>
+      <td align="center">
+        <img src="https://github.com/user-attachments/assets/d9275799-61bf-4d5e-b4d1-33b5190540f6" width="145" alt="App Screenshot 4" />
+        <br />
+        <sub>Interactive Animal Cell</sub>
+      </td>
+    </tr>
+  </table>
 </p>
 
 ---
